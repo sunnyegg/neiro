@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Neiro
+Comment=Personal music library
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/neiro %u
+Terminal=false
+Type=Application
+Icon=neiro
+Categories=Utility;
+StartupWMClass=neiro
+
+ 

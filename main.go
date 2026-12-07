@@ -1,0 +1,49 @@
+// Neiro desktop: the Neiro web UI (apps/day8) in a Wails window, with the
+// yt-dlp import API served by Go instead of the Node server.
+package main
+
+import (
+	"embed"
+	"log"
+
+	"github.com/sunnyegg/neiro/internal/api"
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
+
+// frontend/dist is produced by `task build` from apps/day8 (see frontend/package.json).
+//
+//go:embed all:frontend/dist
+var assets embed.FS
+
+func main() {
+	server := api.NewDefaultServer()
+
+	app := application.New(application.Options{
+		Name:        "Neiro",
+		Description: "Personal music library",
+		Assets: application.AssetOptions{
+			Handler: application.AssetFileServerFS(assets),
+			// /api/* is answered by Go before the asset server (or the Vite
+			// dev server during `wails3 dev`) sees the request.
+			Middleware: server.Middleware,
+		},
+		Mac: application.MacOptions{
+			ApplicationShouldTerminateAfterLastWindowClosed: true,
+		},
+	})
+
+	app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Title:     "Neiro",
+		Width:     1280,
+		Height:    820,
+		MinWidth:  380,
+		MinHeight: 560,
+		// Midnight Violet --ground, so the window does not flash white on start.
+		BackgroundColour: application.NewRGB(23, 16, 43),
+		URL:              "/",
+	})
+
+	if err := app.Run(); err != nil {
+		log.Fatal(err)
+	}
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=neiro
+Exec=neiro
+Icon=neiro
+Categories=Development;
+Terminal=false
+Keywords=wails
+Version=1.0
+StartupNotify=false

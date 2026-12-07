@@ -1,0 +1,63 @@
+# Neiro
+
+A personal music library for the desktop: collect songs from YouTube or local
+audio files, build playlists, play them, and read the lyrics in one place.
+
+Built with Go and [Wails v3](https://v3.wails.io). The UI is React + Vite in
+`frontend/`. The yt-dlp import API is Go code inside the app binary, so there
+is no separate server to start.
+
+## How it fits together
+
+- **UI** (`frontend/`): React 19, Vite 8, TypeScript, Tailwind v4. It is
+  built into `frontend/dist` and embedded into the binary.
+- **API** (`internal/api`): `/api/health`, `/api/youtube/resolve`,
+  `/api/audio/import`, `/api/youtube/audio/:id`, `/api/youtube/artwork/:id`.
+  It plugs into the Wails asset server as middleware, so the UI's
+  `fetch('/api/...')` calls reach Go in both `wails3 dev` and production
+  builds.
+- **Data**: the library lives in the webview's IndexedDB (database
+  `rak-lagu`) inside the app's own profile and persists across launches.
+  Moving it to SQLite and audio files on disk is planned.
+
+## Requirements
+
+- Go 1.26+ (Wails v3.1.0 requires it; `GOTOOLCHAIN=auto` downloads it).
+- The Wails CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`.
+- Node 22 and pnpm.
+- `yt-dlp` (2025 or newer) for imports. Neiro looks for it in this order:
+  `YTDLP_PATH`, next to the Neiro executable, then `PATH`.
+- Linux only: GTK 4 and WebKitGTK 6 dev packages
+  (`libgtk-4-dev libwebkitgtk-6.0-dev`), plus GStreamer plugins for m4a/opus
+  playback. Run `wails3 doctor` to check.
+
+## Commands
+
+```bash
+wails3 dev      # Vite dev server + live Go rebuilds
+wails3 build    # bin/neiro (bin/neiro.exe on Windows)
+wails3 package  # platform installer/bundle
+go test ./...   # API tests; no yt-dlp or network needed
+
+cd frontend
+pnpm lint && pnpm typecheck && pnpm test
+```
+
+Environment variables:
+
+| Variable             | Default | Description                                            |
+| -------------------- | ------- | ------------------------------------------------------ |
+| `YTDLP_PATH`         | auto    | Path to the yt-dlp binary.                             |
+| `YTDLP_COOKIES_FILE` | empty   | Netscape cookies file for videos that require a login. |
+
+## Limits
+
+200 tracks per playlist, 30-minute and 80 MB cap per download, 3 concurrent
+downloads, 8 KiB request bodies, 45 s resolve and 180 s download timeouts.
+Only the app's own window can reach the API.
+
+## Known gaps
+
+- YouTube embed playback inside the webview is not verified yet; downloaded
+  audio plays through the normal file player.
+- No code signing or release workflow yet.

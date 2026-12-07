@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MsixPackagingToolTemplate
+    xmlns="http://schemas.microsoft.com/msix/packaging/msixpackagingtool/template/2022">
+    <Settings
+        AllowTelemetry="false"
+        ApplyACLsToPackageFiles="true"
+        GenerateCommandLineFile="true"
+        AllowPromptForPassword="false">
+    </Settings>
+    <Installer
+        Path="neiro"
+        Arguments=""
+        InstallLocation="C:\Program Files\Adila\Neiro">
+    </Installer>
+    <PackageInformation
+        PackageName="Neiro"
+        PackageDisplayName="Neiro"
+        PublisherName="CN=Adila"
+        PublisherDisplayName="Adila"
+        Version="0.1.0.0"
+        PackageDescription="Personal music library">
+        <Capabilities>
+            <Capability Name="runFullTrust" />
+            
+        </Capabilities>
+        <Applications>
+            <Application
+                Id="dev.adila.neiro"
+                Description="Personal music library"
+                DisplayName="Neiro"
+                ExecutableName="neiro"
+                EntryPoint="Windows.FullTrustApplication">
+                
+            </Application>
+        </Applications>
+        <Resources>
+            <Resource Language="en-us" />
+        </Resources>
+        <Dependencies>
+            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+        </Dependencies>
+        <Properties>
+            <Framework>false</Framework>
+            <DisplayName>Neiro</DisplayName>
+            <PublisherDisplayName>Adila</PublisherDisplayName>
+            <Description>Personal music library</Description>
+            <Logo>Assets\AppIcon.png</Logo>
+        </Properties>
+    </PackageInformation>
+    <SaveLocation PackagePath="neiro.msix" />
+    <PackageIntegrity>
+        <CertificatePath></CertificatePath>
+    </PackageIntegrity>
+</MsixPackagingToolTemplate>

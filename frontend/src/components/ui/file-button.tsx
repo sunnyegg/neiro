@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react'
+import { Button } from './button'
+
+type FileButtonProps = {
+  /** Accessible name and tooltip; the button usually shows only an icon. */
+  label: string
+  accept: string
+  multiple?: boolean
+  size?: 'md' | 'lg' | 'icon' | 'icon-lg'
+  onFiles: (files: File[]) => void
+  children: ReactNode
+}
+
+/** A button that opens the system file picker. */
+export function FileButton({
+  label,
+  accept,
+  multiple,
+  size = 'icon',
+  onFiles,
+  children,
+}: FileButtonProps) {
+  return (
+    <Button asChild size={size}>
+      <label title={label} className="relative overflow-hidden">
+        {children}
+        <span className="sr-only">{label}</span>
+        <input
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          className="absolute inset-0 cursor-pointer opacity-0"
+          onChange={(event) => {
+            onFiles(Array.from(event.target.files ?? []))
+            event.target.value = ''
+          }}
+        />
+      </label>
+    </Button>
+  )
+}

@@ -4,8 +4,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/ui/dialog'
+import { FileButton } from '@/components/ui/file-button'
 import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/ui/page-header'
+import { SearchField } from '@/components/ui/search-field'
 import { Segmented } from '@/components/ui/segmented'
 import { Select } from '@/components/ui/select'
 
@@ -70,6 +72,9 @@ export default function Gallery() {
               <PlayIcon size={14} aria-hidden="true" /> Primary
             </Button>
             <Button size={size}>Secondary</Button>
+            <Button size={size} variant="subtle">
+              Subtle
+            </Button>
             <Button size={size} variant="quiet">
               Quiet
             </Button>
@@ -102,6 +107,15 @@ export default function Gallery() {
             ]}
           />
           <Button>Select</Button>
+        </Row>
+      </Section>
+
+      <Section title="Search and file">
+        <Row>
+          <SearchField aria-label="Search" placeholder="Search title, artist, album" />
+          <FileButton label="Upload audio files" accept="audio/*" onFiles={() => {}}>
+            <UploadIcon size={16} aria-hidden="true" />
+          </FileButton>
         </Row>
       </Section>
 

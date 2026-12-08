@@ -12,6 +12,11 @@
 @import './styles.css' layer(legacy);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
+/* Cover art grid: as many columns as fit. */
+@utility grid-covers {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
 @theme inline {
   /* Only these colours exist. Both themes redefine the variables in :root. */
   --color-*: initial;
@@ -47,6 +52,16 @@
   --tracking-normal: 0em;
   --tracking-wide: 0.08em;
 
+  /* One entrance per screen; always pair with motion-safe:. */
+  --animate-settle: settle 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+
   /* Square corners everywhere. */
   --radius-*: initial;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }

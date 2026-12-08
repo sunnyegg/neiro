@@ -9,7 +9,6 @@ const src = fileURLToPath(new URL('../src', import.meta.url))
 // never add one.
 const NOT_MIGRATED = new Set([
   'App.tsx',
-  'components/AlbumGrid.tsx',
   'components/ConfirmDialog.tsx',
   'components/EditMetadataDialog.tsx',
   'components/EmptyState.tsx',
@@ -20,16 +19,14 @@ const NOT_MIGRATED = new Set([
   'components/LyricsPanel.tsx',
   'components/PlayerBar.tsx',
   'components/SongDetailsDialog.tsx',
-  'components/SongRow.tsx',
   'components/legacy-button.tsx',
   'screens/ArtistsScreen.tsx',
   'screens/HomeScreen.tsx',
-  'screens/LibraryScreen.tsx',
   'screens/PlaylistScreen.tsx',
 ])
 
 // The old stylesheet may only shrink. Lower this after moving a screen.
-const MAX_STYLES_LINES = 2270
+const MAX_STYLES_LINES = 1930
 
 const RULES = [
   [/legacy-button/, 'use Button from components/ui/button'],

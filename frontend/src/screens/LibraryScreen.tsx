@@ -1,18 +1,18 @@
 import { useState } from 'react'
-import { Button } from '@/components/legacy-button'
 import { AlbumCover, AlbumGrid } from '@/components/AlbumGrid'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { EmptyState } from '@/components/EmptyState'
 import { ImportDialog, type ImportCommit } from '@/components/ImportDialog'
-import {
-  ChevronDownIcon,
-  LoaderIcon,
-  PlayIcon,
-  SearchIcon,
-  UploadIcon,
-} from '@/components/Icons'
+import { LoaderIcon, PlayIcon, UploadIcon } from '@/components/Icons'
 import { SongDetailsDialog, type SongDetailsActions } from '@/components/SongDetailsDialog'
 import { SongRow } from '@/components/SongRow'
+import { Button } from '@/components/ui/button'
+import { FileButton } from '@/components/ui/file-button'
+import { Input } from '@/components/ui/input'
+import { PageHeader } from '@/components/ui/page-header'
+import { SearchField } from '@/components/ui/search-field'
+import { Segmented } from '@/components/ui/segmented'
+import { Select } from '@/components/ui/select'
 import {
   albumKey,
   albumTitleFromPlaylist,
@@ -141,7 +141,7 @@ export function LibraryScreen(props: LibraryScreenProps) {
   function songList(list: Song[], showAlbum: boolean) {
     const ids = list.map((song) => song.id)
     return (
-      <ul className="song-list">
+      <ul className="m-0 list-none border-0 border-t border-solid border-rule p-0">
         {list.map((song, index) => (
           <SongRow
             key={song.id}
@@ -162,13 +162,12 @@ export function LibraryScreen(props: LibraryScreenProps) {
 
   if (status !== 'ready') {
     return (
-      <div className="library-screen">
-        <header className="screen-head">
-          <h1>Library</h1>
-        </header>
+      <div>
+        <PageHeader title="Library" />
         {status === 'loading' ? (
-          <p className="lyrics-note row">
-            <LoaderIcon size={14} className="spin" aria-hidden="true" /> Loading your library…
+          <p className="m-0 flex items-center gap-2 text-sm text-muted">
+            <LoaderIcon size={14} className="animate-spin" aria-hidden="true" /> Loading your
+            library…
           </p>
         ) : (
           <EmptyState
@@ -181,69 +180,55 @@ export function LibraryScreen(props: LibraryScreenProps) {
   }
 
   return (
-    <div className="library-screen">
-      <header className="screen-head">
-        <div>
-          <h1>Library</h1>
-          <p className="screen-sub">
-            {songs.length} {songs.length === 1 ? 'song' : 'songs'}
-          </p>
-        </div>
-        <section className="intake" aria-label="Add a song">
-            <div className="row intake-actions">
-              <input
-                className="input"
-                value={link}
-                onChange={(event) => setLink(event.target.value)}
-                placeholder="Paste a YouTube song or playlist link"
-                aria-label="YouTube link"
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && link.trim() && !resolving) void readLink()
-                }}
-              />
-              <Button
-                type="button"
-                variant="primary"
-                className="intake-add-button"
-                onClick={() => void readLink()}
-                disabled={!link.trim() || resolving}
-              >
-                {resolving ? <LoaderIcon size={14} className="spin" aria-hidden="true" /> : null} Add
-              </Button>
-              <label
-                className="secondary-button icon-button file-button intake-upload-button"
-                title="Upload audio files"
-              >
-                <UploadIcon size={16} aria-hidden="true" />
-                <span className="sr-only">Upload audio files</span>
-                <input
-                  type="file"
-                  accept="audio/*,.mp3,.m4a,.ogg,.opus,.wav,.flac"
-                  multiple
-                  onChange={(event) => {
-                    void addFiles(Array.from(event.target.files ?? []))
-                    event.target.value = ''
-                  }}
-                />
-              </label>
-            </div>
-            {resolving || adding ? (
-              <p className="lyrics-note" role="status">
-                {resolving ? 'Reading the link…' : 'Adding audio…'}
-              </p>
-            ) : null}
-            {linkError ? <p className="form-error">{linkError}</p> : null}
-            {fileErrors.length > 0 ? (
-              <div className="form-error">
-                {fileErrors.map((error) => (
-                  <p key={error}>{error}</p>
-                ))}
-              </div>
-            ) : null}
+    <div>
+      <PageHeader title="Library" meta={`${songs.length} ${songs.length === 1 ? 'song' : 'songs'}`}>
+        <section className="flex max-w-xl grow basis-80 flex-col gap-2" aria-label="Add a song">
+          <div className="flex items-center gap-2">
+            <Input
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+              placeholder="Paste a YouTube song or playlist link"
+              aria-label="YouTube link"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && link.trim() && !resolving) void readLink()
+              }}
+            />
+            <Button
+              size="lg"
+              variant="primary"
+              onClick={() => void readLink()}
+              disabled={!link.trim() || resolving}
+            >
+              {resolving ? (
+                <LoaderIcon size={14} className="animate-spin" aria-hidden="true" />
+              ) : null}
+              Add
+            </Button>
+            <FileButton
+              label="Upload audio files"
+              accept="audio/*,.mp3,.m4a,.ogg,.opus,.wav,.flac"
+              multiple
+              size="icon-lg"
+              onFiles={(files) => void addFiles(files)}
+            >
+              <UploadIcon size={16} aria-hidden="true" />
+            </FileButton>
+          </div>
+          {resolving || adding ? (
+            <p className="m-0 text-sm text-muted" role="status">
+              {resolving ? 'Reading the link…' : 'Adding audio…'}
+            </p>
+          ) : null}
+          {linkError ? <p className="m-0 text-sm text-danger">{linkError}</p> : null}
+          {fileErrors.map((error) => (
+            <p key={error} className="m-0 text-sm text-danger">
+              {error}
+            </p>
+          ))}
         </section>
-      </header>
+      </PageHeader>
 
-      <div className="library-list">
+      <div className="min-w-0 motion-safe:animate-settle">
         {songs.length === 0 ? (
           <EmptyState
             illustration={`${import.meta.env.BASE_URL}assets/neiro-mascot.png`}
@@ -251,23 +236,26 @@ export function LibraryScreen(props: LibraryScreenProps) {
             description="Add your first song from a YouTube link or upload an audio file. Everything stays on this device."
           />
         ) : openAlbum ? (
-          <section className="catalogue" aria-label={openAlbum.title}>
+          <section className="flex flex-col gap-4" aria-label={openAlbum.title}>
             <div>
-              <Button type="button" variant="secondary" onClick={() => setOpenAlbumKey(null)}>
+              <Button onClick={() => setOpenAlbumKey(null)}>
                 {view === 'albums' ? 'All albums' : 'All songs'}
               </Button>
             </div>
-            <div className="library-album-head">
-              <AlbumCover album={openAlbum} />
-              <div className="detail-title">
-                <h2>{openAlbum.title}</h2>
-                <p>
+            <div className="flex items-end gap-6 max-sm:flex-col max-sm:items-start">
+              <div className="w-40 shrink-0">
+                <AlbumCover album={openAlbum} />
+              </div>
+              <div className="flex min-w-0 flex-col items-start gap-2">
+                <h2 className="m-0 text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
+                  {openAlbum.title}
+                </h2>
+                <p className="m-0 mb-1 font-mono text-xs text-muted">
                   {openAlbum.artist ? `${openAlbum.artist}, ` : ''}
                   {openAlbum.songs.length} {openAlbum.songs.length === 1 ? 'song' : 'songs'},{' '}
                   {formatTime(openAlbum.songs.reduce((sum, song) => sum + song.durationSec, 0))}
                 </p>
                 <Button
-                  type="button"
                   variant="primary"
                   onClick={() =>
                     props.onPlayQueue(
@@ -283,96 +271,74 @@ export function LibraryScreen(props: LibraryScreenProps) {
             {songList(openAlbum.songs, false)}
           </section>
         ) : (
-          <section className="catalogue" aria-label="Song catalogue">
-            <div className="toolbar">
-              <div className="search-box row">
-                <SearchIcon size={14} aria-hidden="true" />
-                <input
-                  className="input"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value)
-                    setSelectedIds(new Set())
-                  }}
-                  placeholder="Search title, artist, album"
-                  aria-label="Search songs"
+          <section className="flex flex-col gap-4" aria-label="Song catalogue">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <SearchField
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setSelectedIds(new Set())
+                }}
+                placeholder="Search title, artist, album"
+                aria-label="Search songs"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  value={sort}
+                  onChange={(event) => props.onSortChange(event.target.value as LibrarySort)}
+                  aria-label="Sort by"
+                >
+                  <option value="recent">Recently added</option>
+                  <option value="title">{view === 'albums' ? 'Album name' : 'Title'}</option>
+                  <option value="artist">Artist</option>
+                </Select>
+                <Segmented
+                  label="View"
+                  value={view}
+                  onChange={changeView}
+                  options={[
+                    ['songs', 'Songs'],
+                    ['albums', 'Albums'],
+                  ]}
                 />
-              </div>
-              <div className="toolbar-right">
-                <div className="sort-wrap">
-                  <select
-                    className="sort-select"
-                    value={sort}
-                    onChange={(event) => props.onSortChange(event.target.value as LibrarySort)}
-                    aria-label="Sort by"
-                  >
-                    <option value="recent">Recently added</option>
-                    <option value="title">{view === 'albums' ? 'Album name' : 'Title'}</option>
-                    <option value="artist">Artist</option>
-                  </select>
-                  <ChevronDownIcon size={14} aria-hidden="true" />
-                </div>
-                <div className="filter-group" role="group" aria-label="View">
-                  {(
-                    [
-                      ['songs', 'Songs'],
-                      ['albums', 'Albums'],
-                    ] as const
-                  ).map(([value, label]) => (
-                    <Button
-                      key={value}
-                      type="button"
-                      variant={view === value ? 'primary' : 'secondary'}
-                      onClick={() => changeView(value)}
-                      aria-pressed={view === value}
-                    >
-                      {label}
-                    </Button>
-                  ))}
-                </div>
                 {view === 'songs' ? (
-                  <Button
-                    type="button"
-                    variant={selecting ? 'primary' : 'secondary'}
-                    onClick={toggleSelecting}
-                    aria-pressed={selecting}
-                  >
+                  // Not primary while selecting: the view's one accent is elsewhere.
+                  <Button onClick={toggleSelecting} aria-pressed={selecting}>
                     {selecting ? 'Done' : 'Select'}
                   </Button>
                 ) : null}
               </div>
             </div>
 
-              {selecting ? (
-                <div className="selection-bar" role="region" aria-label="Song selection">
-                  <span className="selection-count">{selectedSongs.length} selected</span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={selectAllVisible}
-                    disabled={visible.length === 0}
-                  >
-                    Select all ({visible.length})
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="quiet"
-                    onClick={clearSelection}
-                    disabled={selectedSongs.length === 0}
-                  >
-                    Clear
-                  </Button>
-                  <span className="selection-spacer" aria-hidden="true" />
-                  <Button
-                    type="button"
-                    variant="danger"
-                    onClick={() => setPendingBulkDelete(true)}
-                    disabled={selectedSongs.length === 0}
-                  >
-                    Delete{selectedSongs.length > 0 ? ` ${selectedSongs.length}` : ''}
-                  </Button>
-                </div>
-              ) : null}
+            {selecting ? (
+              <div
+                className="flex flex-wrap items-center gap-3 border-0 border-y border-solid border-rule py-2.5"
+                role="region"
+                aria-label="Song selection"
+              >
+                <span className="font-mono text-xs tracking-wide uppercase">
+                  {selectedSongs.length} selected
+                </span>
+                <Button onClick={selectAllVisible} disabled={visible.length === 0}>
+                  Select all ({visible.length})
+                </Button>
+                <Button
+                  variant="quiet"
+                  onClick={clearSelection}
+                  disabled={selectedSongs.length === 0}
+                >
+                  Clear
+                </Button>
+                <Button
+                  variant="danger"
+                  className="ml-auto"
+                  onClick={() => setPendingBulkDelete(true)}
+                  disabled={selectedSongs.length === 0}
+                >
+                  Delete{selectedSongs.length > 0 ? ` ${selectedSongs.length}` : ''}
+                </Button>
+              </div>
+            ) : null}
 
             {visible.length === 0 ? (
               <EmptyState title="No matches" description="Try another search." />

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Screenshot a page with WebKitGTK 6, the engine of the Neiro desktop window.
 
-    webkit-shot.py URL OUT.png [--size 1040x700] [--js 'code to run first']
+    webkit-shot.py URL OUT.png [--size 1040x700] [--js 'step' --js 'next step']
 
 The profile is ephemeral, so it starts with an empty library and never touches
 the user's data. A window appears for a few seconds. Needs a display,
@@ -30,7 +30,12 @@ def main() -> int:
     parser.add_argument("url")
     parser.add_argument("out")
     parser.add_argument("--size", default="1040x700")
-    parser.add_argument("--js", help="JavaScript to run after the page loads")
+    parser.add_argument(
+        "--js",
+        action="append",
+        default=[],
+        help="JavaScript to run after the page loads; repeat for further steps",
+    )
     args = parser.parse_args()
     width, height = (int(part) for part in args.size.lower().split("x"))
 
@@ -66,20 +71,31 @@ def main() -> int:
         view.get_snapshot(WebKit.SnapshotRegion.VISIBLE, WebKit.SnapshotOptions.NONE, None, saved)
         return False
 
+    steps = list(args.js)
+
     def ran(webview, result):
         try:
             webview.evaluate_javascript_finish(result)
-            GLib.timeout_add(SETTLE_MS, shoot)
+            GLib.timeout_add(SETTLE_MS, advance)
         except GLib.Error as error:
             fail(f"--js failed: {error.message}")
 
-    def run_js():
-        view.evaluate_javascript(args.js, -1, None, None, None, ran)
+    def advance():
+        if steps:
+            # The value of a step is discarded; some (DOM nodes) cannot be returned.
+            code = steps.pop(0) + "\n;undefined"
+            view.evaluate_javascript(code, -1, None, None, None, ran)
+        else:
+            shoot()
         return False
 
+    started = []
+
     def changed(_, event):
-        if event == WebKit.LoadEvent.FINISHED and not failed:
-            GLib.timeout_add(SETTLE_MS, run_js if args.js else shoot)
+        # Only the first load starts the steps; a step may reload the page.
+        if event == WebKit.LoadEvent.FINISHED and not failed and not started:
+            started.append(True)
+            GLib.timeout_add(SETTLE_MS, advance)
 
     view.connect("load-changed", changed)
     view.connect("load-failed", lambda _v, _e, uri, error: fail(f"{uri}: {error.message}"))

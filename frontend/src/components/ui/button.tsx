@@ -11,6 +11,8 @@ const button = cva(
         primary: 'border-accent-strong bg-accent text-accent-ink hover:not-disabled:bg-accent/85',
         secondary:
           'border-rule-strong bg-transparent text-ink hover:not-disabled:border-ink hover:not-disabled:bg-surface',
+        // A faint outline for the icon action repeated on every row.
+        subtle: 'border-rule bg-transparent text-ink hover:not-disabled:border-ink',
         quiet:
           'border-transparent bg-transparent text-muted underline-offset-4 hover:not-disabled:text-ink hover:not-disabled:underline',
         danger:

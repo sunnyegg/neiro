@@ -110,8 +110,9 @@ relies on newer CSS.
   http://127.0.0.1:9245/ /tmp/library.png --size 1040x700 --js "<set up the state>"
 ```
 
-It starts with an empty library. Reach the state you need with `--js` (click
-buttons, or write test rows to IndexedDB `rak-lagu` and reload), or render the
+It starts with an empty library. Reach the state you need with `--js`, repeated
+for each step (write test rows to IndexedDB `rak-lagu` and reload, then click
+buttons), or render the
 component with `react-dom/server` plus `styles.css` into a temp HTML file and
 pass its `file://` path. Open the PNG and compare neighbouring controls: same
 height, border, background and label style.

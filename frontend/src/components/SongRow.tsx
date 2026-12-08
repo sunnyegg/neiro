@@ -1,7 +1,11 @@
 import { PlayIcon } from '@/components/Icons'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { useBlobUrl } from '@/lib/blobUrl'
 import { formatTime } from '@/lib/format'
 import { thumbnailUrlFor } from '@/lib/ingest'
+import { cn } from '@/lib/utils'
 import type { Song } from '@/types'
 
 type SongRowProps = {
@@ -19,8 +23,18 @@ type SongRowProps = {
 
 function Thumb({ song }: { song: Song }) {
   const url = useBlobUrl(song.artworkKey) ?? thumbnailUrlFor(song)
-  if (!url) return <span className="song-thumb song-thumb-empty" aria-hidden="true" />
-  return <img className="song-thumb" src={url} alt="" width={44} height={44} loading="lazy" />
+  const box = 'block size-11 shrink-0 border bg-surface'
+  if (!url) return <span className={`${box} border-dashed border-rule`} aria-hidden="true" />
+  return (
+    <img
+      className={`${box} border-solid border-rule object-cover`}
+      src={url}
+      alt=""
+      width={44}
+      height={44}
+      loading="lazy"
+    />
+  )
 }
 
 export function SongRow({
@@ -37,53 +51,78 @@ export function SongRow({
   const linkOnly = !song.sources.some((source) => source.type === 'file')
   return (
     <li
-      className={`song-row${showAlbum ? ' has-album' : ''}${active ? ' is-active' : ''}${checked ? ' is-checked' : ''}`}
+      className={cn(
+        'relative flex items-center gap-3 border-0 border-b border-solid border-rule hover:bg-ink/5',
+        checked && 'bg-accent/5',
+        // The playing song gets a bar in the margin.
+        active &&
+          'before:absolute before:inset-y-2 before:-left-2.5 before:w-0.5 before:bg-accent-strong',
+      )}
     >
       {selecting ? (
-        <span className="row-select">
-          <input
-            type="checkbox"
+        <span className="flex w-7 shrink-0 justify-center">
+          <Checkbox
             checked={checked}
             onChange={onToggleSelect}
             aria-label={`Select ${song.title}`}
           />
         </span>
       ) : (
-        <span className="row-no" aria-hidden="true">
+        <span
+          className={cn(
+            'flex w-7 shrink-0 justify-end font-mono text-xs tabular-nums max-sm:hidden',
+            active ? 'text-accent-strong' : 'text-muted',
+          )}
+          aria-hidden="true"
+        >
           {active ? <PlayIcon size={14} /> : String(number).padStart(2, '0')}
         </span>
       )}
       <button
         type="button"
-        className="song-main"
+        className="flex min-w-0 flex-1 cursor-pointer appearance-none items-center gap-4 border-0 bg-transparent px-0 py-2 text-left font-sans text-base text-ink"
         onClick={selecting ? onToggleSelect : onPlay}
         aria-current={active ? 'true' : undefined}
         aria-pressed={selecting ? checked : undefined}
       >
-        <span className="song-lead">
+        <span className="flex min-w-0 flex-2 items-center gap-3">
           {showAlbum ? <Thumb song={song} /> : null}
-          <span className="song-text">
-            <span className="song-title">{song.title}</span>
-            <span className="song-sub">{song.artist || 'Unknown artist'}</span>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span
+              className={cn(
+                'truncate font-semibold tracking-tight',
+                (active || checked) && 'text-accent-strong',
+              )}
+            >
+              {song.title}
+            </span>
+            <span className="truncate font-mono text-xs tracking-wide text-muted uppercase">
+              {song.artist || 'Unknown artist'}
+            </span>
           </span>
         </span>
-        {showAlbum ? <span className="song-album">{song.album}</span> : null}
-        <span className="song-side">
-          {linkOnly ? <span className="source-badge">YouTube</span> : null}
-          <span className="song-duration">
+        {showAlbum ? (
+          <span className="min-w-0 flex-1 truncate text-sm text-muted max-sm:hidden">
+            {song.album}
+          </span>
+        ) : null}
+        {/* Fixed width, so the album column lines up with or without the badge. */}
+        <span className="flex w-36 shrink-0 items-center justify-end gap-3 max-sm:w-auto">
+          {linkOnly ? <Badge className="max-sm:hidden">YouTube</Badge> : null}
+          <span className="min-w-12 text-right font-mono text-xs text-muted tabular-nums">
             {song.durationSec > 0 ? formatTime(song.durationSec) : '—'}
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        className="icon-button song-more"
+      <Button
+        variant="subtle"
+        size="icon"
         onClick={onDetails}
         aria-label={`Details for ${song.title}`}
         title="Details"
       >
         ⋯
-      </button>
+      </Button>
     </li>
   )
 }

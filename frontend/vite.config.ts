@@ -8,6 +8,11 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss()],
+  // Wails proxies to 127.0.0.1. Without an explicit host Node binds
+  // "localhost" to ::1 only and every proxied request is refused.
+  server: {
+    host: '127.0.0.1',
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -1,0 +1,163 @@
+---
+name: verify-task
+description: Verify work that has just been done in the Neiro repo (Go, Wails v3, React) before calling it finished. Use after implementing a feature, fixing a bug, refactoring or changing UI or styles, before reporting "done", committing or merging (UI changes are reported with screenshots), and whenever the user asks to verify, check, test or review a task ("cek lagi", "verifikasi", "sudah benar belum?", "coba tes"), including work done by another agent or an earlier session.
+---
+
+# Verify a finished task
+
+Passing tests only shows that what was already covered still works. The job here
+is to find out whether **what the user asked for** actually happens, and to say
+plainly what was not checked. Try to break the work, not to confirm it.
+
+## 1. Pin down what was promised
+
+- Write the request as a short list of observable behaviours ("importing an album
+  opens that album"). Use the user's own words, not the implementation. Add
+  anything the previous summary claimed.
+- Read the whole change: `git status --short`, `git diff HEAD`, and the untracked
+  files. On a branch, also `git diff main...HEAD`.
+- Look for what should not be there: temp files, debug output, unrelated edits,
+  code or CSS that nothing uses any more, a README line that is now wrong.
+
+## 2. Run the checks
+
+```bash
+.agents/skills/verify-task/scripts/check.sh
+```
+
+Fix failures that the change caused. If one was there before the change, say so
+instead of silently fixing or ignoring it.
+
+For a bug fix or new logic, there should be a test that fails without the change.
+If there is none, add one when the logic can be tested without a browser.
+
+## 3. Exercise the behaviour
+
+Pick every row that matches the change. Each promised behaviour from step 1 needs
+evidence from here or from a test that really covers it.
+
+| Change touches | Evidence needed |
+| --- | --- |
+| `internal/api` | Call the endpoint for real (below). Include a bad input. |
+| yt-dlp, YouTube, LRCLIB or any outside service | One live call. Fakes in tests only repeat our own assumption about the response. |
+| `frontend/` UI or `styles.css` | See it in a browser (below). |
+| Playback, media keys, desktop integration, performance | The desktop window; a browser does not cover it (below). |
+| Stored data (`lib/db.ts`, types, backfills) | Check with data saved by the old code, not only fresh data. |
+| Build tags, `main.go`, Taskfiles | `make build`, and `make dev` if the dev setup changed. |
+
+### Running the app
+
+First see whether the user already has it running:
+`pgrep -af 'wails3 dev|bin/neiro'`. If so, use it (Vite and Go reload on their
+own) and leave it running.
+
+`make dev` serves the UI at `http://127.0.0.1:9245` with the API behind it, and
+opens a desktop window. Stop whatever you start, and confirm ports 9245 and 9246
+are free afterwards; killing `make` alone leaves its children running.
+
+To call the API without a window:
+
+```bash
+tmp=$(mktemp -d)
+go build -tags server -o "$tmp/neiro-server" .
+WAILS_SERVER_PORT=18080 "$tmp/neiro-server" >"$tmp/server.log" 2>&1 &
+server=$!
+curl -s --retry 20 --retry-connrefused --retry-delay 1 http://localhost:18080/api/health
+kill "$server"
+```
+
+Server mode embeds `frontend/dist`, which may be old. Use it for the API, not to
+judge the UI.
+
+### Looking at the UI
+
+Running this skill is a request to look at the UI, so use the session's browser
+tool. Use a private or incognito profile so test songs stay out of the library
+the user browses with. To get data, import a small public album.
+
+Walk through the flow the way the user would, then check:
+
+- the empty, loading and error states the change can reach
+- a long title, and a narrow window (about 400px)
+- both themes if colours changed
+- the other screens that share the classes you touched
+
+All styles live in one global `styles.css`, which has caused real bugs that every
+test passed:
+
+- **Class names collide.** Grep a new class name in `styles.css` and the
+  components before using it.
+- **Order beats intent.** A modifier such as `.my-dialog` loses to
+  `.confirm-dialog` when that rule comes later. Check the rendered size, not the
+  rule you wrote.
+- A screenshot that looks faded or blank may have caught the entrance animation.
+
+With no browser tool, render the component with `react-dom/server` plus
+`styles.css` into a temp file, and report that interaction was not tested.
+
+### Screenshots for the user
+
+Every UI change comes with screenshots in the reply, so the user can judge the
+result without opening the app. A description is not a substitute, and neither
+is a file the user never sees.
+
+- Capture each screen or dialog the change touched, in the state that shows the
+  change. Add the narrow window or the other theme only if the change affects it.
+  Two to four images is usually enough.
+- Take them after your last fix. An image of the old state misleads.
+- Open each one and look at it before sending: not blank, not caught mid
+  animation, showing what the caption says.
+- Save them outside the repo (a temp or scratch folder).
+- Send them the way this session can show images: save the screenshot to a file
+  and embed it with Markdown, `![Album view](/absolute/path.png)`, or use the
+  file-sending tool if there is one. If neither works, give the full paths and
+  say the images could not be displayed.
+- Use test data from the private profile, never the user's own library.
+- Label a static render as a render, not as the running app.
+
+### Desktop-only behaviour
+
+The window is WebKitGTK, which differs from the browser. For media session work,
+count what reaches the desktop while a song plays; a handful of signals is
+normal, dozens per second made the whole laptop lag:
+
+```bash
+timeout 8 dbus-monitor --session "type='signal',path='/org/mpris/MediaPlayer2'" |
+  grep -c member=PropertiesChanged
+```
+
+If something can only be judged by a person (it sounds right, it feels smooth),
+ask the user to try it and say exactly what to look for.
+
+### Protect the user's data
+
+The real library is in `~/.local/share/neiro/` (dev and built app keep separate
+ones). Do not edit or delete it, and do not run destructive flows against it.
+
+## 4. Report
+
+Fix what you find that belongs to the task, then rerun the affected checks. List
+problems outside the task and let the user decide.
+
+Reply in the user's language, short, in this shape. The text goes in the reply
+itself, not in a code block, so the images display:
+
+```
+Verdict: ready | ready with notes | not ready
+
+Verified
+- <behaviour>: <how you know>
+
+Not verified
+- <behaviour>: <why, and how the user can check it>
+
+Found
+- <problem>: fixed | left for you to decide
+
+Screenshots (UI changes only)
+<one line saying what to look at>
+![<screen and state>](<absolute path>)
+```
+
+"Verified" means you saw it happen. Reading the code, or a typecheck, is not
+enough to put a behaviour there. Do not commit or push unless asked.

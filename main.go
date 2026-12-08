@@ -15,6 +15,11 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// appIcon is the window and About-box icon; installers take theirs from build/.
+//
+//go:embed build/appicon.png
+var appIcon []byte
+
 func main() {
 	server := api.NewDefaultServer()
 	server.Version = appVersion()
@@ -23,6 +28,7 @@ func main() {
 	options := application.Options{
 		Name:        "Neiro",
 		Description: "Personal music library",
+		Icon:        appIcon,
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 			// /api/* is answered by Go before the asset server (or the Vite

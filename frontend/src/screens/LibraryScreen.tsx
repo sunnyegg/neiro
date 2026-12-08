@@ -4,7 +4,13 @@ import { AlbumCover, AlbumGrid } from '@/components/AlbumGrid'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { EmptyState } from '@/components/EmptyState'
 import { ImportDialog, type ImportCommit } from '@/components/ImportDialog'
-import { LoaderIcon, PlayIcon, SearchIcon, UploadIcon } from '@/components/Icons'
+import {
+  ChevronDownIcon,
+  LoaderIcon,
+  PlayIcon,
+  SearchIcon,
+  UploadIcon,
+} from '@/components/Icons'
 import { SongDetailsDialog, type SongDetailsActions } from '@/components/SongDetailsDialog'
 import { SongRow } from '@/components/SongRow'
 import {
@@ -293,16 +299,19 @@ export function LibraryScreen(props: LibraryScreenProps) {
                 />
               </div>
               <div className="toolbar-right">
-                <select
-                  className="input sort-select"
-                  value={sort}
-                  onChange={(event) => props.onSortChange(event.target.value as LibrarySort)}
-                  aria-label="Sort by"
-                >
-                  <option value="recent">Recently added</option>
-                  <option value="title">{view === 'albums' ? 'Album name' : 'Title'}</option>
-                  <option value="artist">Artist</option>
-                </select>
+                <div className="sort-wrap">
+                  <select
+                    className="sort-select"
+                    value={sort}
+                    onChange={(event) => props.onSortChange(event.target.value as LibrarySort)}
+                    aria-label="Sort by"
+                  >
+                    <option value="recent">Recently added</option>
+                    <option value="title">{view === 'albums' ? 'Album name' : 'Title'}</option>
+                    <option value="artist">Artist</option>
+                  </select>
+                  <ChevronDownIcon size={14} aria-hidden="true" />
+                </div>
                 <div className="filter-group" role="group" aria-label="View">
                   {(
                     [

@@ -71,9 +71,10 @@ Check whether the user already has it running, and stop only what you started.
 
 ## Protect the user's data
 
-The real library is in `~/.local/share/neiro/`; the dev and built apps keep
-separate ones, and so does each browser. Never edit or delete them. Test in a
-private profile. A change to stored data must still read what older code saved.
+Released builds keep their library in `~/.local/share/neiro/`, development builds
+in `~/.local/share/neiro-dev/`, and each browser has its own. Never edit or
+delete them. Test in a private profile. A change to stored data must still read
+what older code saved.
 
 ## Pitfalls
 

@@ -20,7 +20,7 @@ func main() {
 	server.Version = appVersion()
 	startDevAPI(server)
 
-	app := application.New(application.Options{
+	options := application.Options{
 		Name:        "Neiro",
 		Description: "Personal music library",
 		Assets: application.AssetOptions{
@@ -32,9 +32,9 @@ func main() {
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
-	})
+	}
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	window := application.WebviewWindowOptions{
 		Title:     "Neiro",
 		Width:     1280,
 		Height:    820,
@@ -43,7 +43,11 @@ func main() {
 		// Midnight Violet --ground, so the window does not flash white on start.
 		BackgroundColour: application.NewRGB(23, 16, 43),
 		URL:              "/",
-	})
+	}
+
+	setIdentity(&options, &window)
+	app := application.New(options)
+	app.Window.NewWithOptions(window)
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)

@@ -158,8 +158,9 @@ ask the user to try it and say exactly what to look for.
 
 ### Protect the user's data
 
-The real library is in `~/.local/share/neiro/` (dev and built app keep separate
-ones). Do not edit or delete it, and do not run destructive flows against it.
+The user's libraries are in `~/.local/share/neiro/` (released app) and
+`~/.local/share/neiro-dev/` (`make dev`). Do not edit or delete them, and do not
+run destructive flows against them.
 
 ## 4. Report
 

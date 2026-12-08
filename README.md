@@ -35,6 +35,9 @@ make release-linux    # bin/release/*.deb and *.tar.gz
 make release-windows  # bin/release/*.zip, cross-compiled from Linux
 ```
 
+- The installed app and `make dev` are separate apps that can run side by side.
+  On Linux their libraries are in `~/.local/share/neiro` and
+  `~/.local/share/neiro-dev`.
 - The `.deb` is for Ubuntu 24.04 or Debian 13 and newer (GTK 4, WebKitGTK 6).
 - With NSIS installed (`sudo apt-get install nsis`) the Windows build also makes
   an installer; without it, only the `.zip`.

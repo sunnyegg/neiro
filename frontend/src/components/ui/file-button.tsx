@@ -6,6 +6,8 @@ type FileButtonProps = {
   label: string
   accept: string
   multiple?: boolean
+  /** The children already say the label, so it is not repeated for screen readers. */
+  visibleText?: boolean
   size?: 'md' | 'lg' | 'icon' | 'icon-lg'
   onFiles: (files: File[]) => void
   children: ReactNode
@@ -16,6 +18,7 @@ export function FileButton({
   label,
   accept,
   multiple,
+  visibleText = false,
   size = 'icon',
   onFiles,
   children,
@@ -24,7 +27,9 @@ export function FileButton({
     <Button asChild size={size}>
       <label title={label} className="relative overflow-hidden">
         {children}
-        {typeof children === 'string' ? null : <span className="sr-only">{label}</span>}
+        {visibleText || typeof children === 'string' ? null : (
+          <span className="sr-only">{label}</span>
+        )}
         <input
           type="file"
           accept={accept}

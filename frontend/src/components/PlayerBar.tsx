@@ -13,7 +13,9 @@ import {
   VolumeIcon,
   VolumeOffIcon,
 } from '@/components/Icons'
-import { Button } from '@/components/legacy-button'
+import { Button } from '@/components/ui/button'
+import { Slider } from '@/components/ui/slider'
+import { cn } from '@/lib/utils'
 import type { Player } from '@/lib/player'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { RepeatMode, Song } from '@/types'
@@ -100,12 +102,16 @@ export function PlayerBar({
     if (isMobileViewport && volumeOpen) volumeSliderRef.current?.focus()
   }, [isMobileViewport, volumeOpen])
 
+  const repeatLabel =
+    repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat off'
+  const timeClass = 'min-w-10 text-center font-mono text-xs text-muted tabular-nums'
+
   // Host embed harus selalu ada di DOM: lagu YouTube pertama bisa saja lagu
   // pertama yang diputar, sebelum panel pemutar punya isi.
   if (!song) {
     return (
-      <footer ref={playerBarRef} className="player-bar player-idle" aria-hidden="true">
-        <div ref={youtubeHostRef} className="player-embed" />
+      <footer ref={playerBarRef} className="fixed inset-x-0 bottom-0 z-30" aria-hidden="true">
+        <div ref={youtubeHostRef} className="size-0 overflow-hidden" />
       </footer>
     )
   }
@@ -113,30 +119,47 @@ export function PlayerBar({
   return (
     <footer
       ref={playerBarRef}
-      className={`player-bar${isYoutube ? ' player-youtube' : ''}`}
+      className="fixed inset-x-0 bottom-0 z-30 border-0 border-t border-solid border-rule-strong bg-ground lg:left-58"
       aria-label="Player"
     >
-      <div ref={youtubeHostRef} className="player-embed" aria-hidden={!isYoutube} />
+      <div
+        ref={youtubeHostRef}
+        className={cn(
+          'overflow-hidden [&_iframe]:block [&_iframe]:size-full [&_iframe]:border-0',
+          isYoutube ? 'mx-auto mt-2 aspect-video w-70 max-w-full' : 'size-0',
+        )}
+        aria-hidden={!isYoutube}
+      />
 
-      <div className="player-main">
-        <div className="player-track row">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-6 py-3 max-deck:gap-x-4 max-deck:px-4 max-deck:py-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           {artworkUrl ? (
-            <img className="song-thumb" src={artworkUrl} alt="" width={40} height={40} />
+            <img
+              className="block size-11 shrink-0 border border-solid border-rule object-cover"
+              src={artworkUrl}
+              alt=""
+              width={44}
+              height={44}
+            />
           ) : (
-            <span className="song-thumb song-thumb-empty" aria-hidden="true" />
+            <span
+              className="block size-11 shrink-0 border border-dashed border-rule"
+              aria-hidden="true"
+            />
           )}
-          <div className="player-track-text">
-            <span className="song-title">{song.title}</span>
-            <span className="song-sub">{song.artist || 'Unknown artist'}</span>
+          <div data-testid="player-track" className="flex min-w-0 flex-col gap-0.5">
+            <span className="truncate font-semibold tracking-tight">{song.title}</span>
+            <span className="truncate font-mono text-xs tracking-wide text-muted uppercase">
+              {song.artist || 'Unknown artist'}
+            </span>
           </div>
         </div>
 
-        <div className="player-controls stack">
-          <div className="player-times row">
-            <span className="song-duration">{formatTime(timeSec)}</span>
-            <input
-              className="player-seek"
-              type="range"
+        <div className="flex w-transport flex-col items-center gap-1 max-deck:order-last max-deck:w-full">
+          <div className="flex w-full items-center gap-3">
+            <span className={timeClass}>{formatTime(timeSec)}</span>
+            <Slider
+              className="flex-1"
               min={0}
               max={Math.max(1, Math.floor(durationSec))}
               value={Math.min(timeSec, durationSec || 0)}
@@ -144,23 +167,22 @@ export function PlayerBar({
               aria-label="Seek position"
               disabled={durationSec <= 0}
             />
-            <span className="song-duration">{formatTime(durationSec)}</span>
+            <span className={timeClass}>{formatTime(durationSec)}</span>
           </div>
-          <div className="player-buttons row">
+          <div className="flex items-center gap-1.5">
             <Button
-              type="button"
               variant="ghost"
+              size="icon"
               onClick={onToggleShuffle}
               aria-pressed={shuffle}
               aria-label={shuffle ? 'Shuffle on' : 'Shuffle off'}
-              className={shuffle ? 'is-engaged' : undefined}
               title="Shuffle"
             >
               <ShuffleIcon size={16} aria-hidden="true" />
             </Button>
             <Button
-              type="button"
               variant="ghost"
+              size="icon"
               onClick={onPrev}
               disabled={!hasPrev}
               aria-label="Previous track"
@@ -168,9 +190,8 @@ export function PlayerBar({
               <SkipBackIcon size={18} aria-hidden="true" />
             </Button>
             <Button
-              type="button"
               variant="primary"
-              className="player-toggle"
+              size="icon-lg"
               onClick={() => player.toggle()}
               aria-label={player.playing ? 'Pause' : 'Play'}
             >
@@ -181,8 +202,8 @@ export function PlayerBar({
               )}
             </Button>
             <Button
-              type="button"
               variant="ghost"
+              size="icon"
               onClick={onNext}
               disabled={!hasNext}
               aria-label="Next track"
@@ -190,17 +211,12 @@ export function PlayerBar({
               <SkipForwardIcon size={18} aria-hidden="true" />
             </Button>
             <Button
-              type="button"
               variant="ghost"
+              size="icon"
               onClick={onCycleRepeat}
               aria-pressed={repeat !== 'off'}
-              aria-label={
-                repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat off'
-              }
-              className={repeat !== 'off' ? 'is-engaged' : undefined}
-              title={
-                repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat off'
-              }
+              aria-label={repeatLabel}
+              title={repeatLabel}
             >
               {repeat === 'one' ? (
                 <RepeatOneIcon size={16} aria-hidden="true" />
@@ -210,25 +226,24 @@ export function PlayerBar({
             </Button>
             <Button
               id="player-lyrics"
-              type="button"
               variant="ghost"
+              size="icon"
               onClick={onToggleLyrics}
               aria-pressed={lyricsOpen}
               aria-label="Lyrics"
               title="Lyrics (L)"
-              className={lyricsOpen ? 'is-engaged' : undefined}
             >
               <CaptionsIcon size={16} aria-hidden="true" />
             </Button>
           </div>
         </div>
 
-        <div className={`player-volume row${volumeOpen ? ' is-volume-open' : ''}`}>
-          <input
+        <div className="flex flex-1 items-center justify-end gap-2 max-deck:flex-none">
+          {/* On phones the slider appears only after tapping the speaker. */}
+          <Slider
             id="player-volume-slider"
             ref={volumeSliderRef}
-            className="volume-slider"
-            type="range"
+            className={cn('w-24', !volumeOpen && 'max-sm:hidden')}
             min={0}
             max={1}
             step={0.05}
@@ -237,8 +252,8 @@ export function PlayerBar({
             aria-label="Volume"
           />
           <Button
-            type="button"
             variant="ghost"
+            size="icon"
             onClick={() => {
               if (isMobileViewport) setVolumeOpen((open) => !open)
               else player.toggleMute()
@@ -254,7 +269,6 @@ export function PlayerBar({
             }
             aria-expanded={isMobileViewport ? volumeOpen : undefined}
             aria-controls="player-volume-slider"
-            className="volume-mute"
           >
             {player.muted || player.volume === 0 ? (
               <VolumeOffIcon size={16} aria-hidden="true" />
@@ -264,7 +278,7 @@ export function PlayerBar({
           </Button>
         </div>
 
-        {player.error ? <p className="player-error">{player.error}</p> : null}
+        {player.error ? <p className="m-0 w-full text-sm text-danger">{player.error}</p> : null}
       </div>
     </footer>
   )

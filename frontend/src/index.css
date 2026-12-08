@@ -1,20 +1,130 @@
 /*
- * Design system entry point. Tokens live here; components in components/ui.
- *
- * Migration in progress: styles.css is the old stylesheet. It sits in a layer
- * below the utilities, so Tailwind classes win over it. Tailwind's reset
- * (preflight) stays off until nothing depends on styles.css, because it would
- * restyle every screen not yet moved.
+ * Design system entry point: fonts, theme colours, tokens and the few base
+ * rules. Everything else is Tailwind utilities in components/ui and screens.
  */
-@layer theme, legacy, components, utilities;
+@import 'tailwindcss';
 
-@import 'tailwindcss/theme.css' layer(theme);
-@import './styles.css' layer(legacy);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@font-face {
+  font-family: 'Archivo';
+  src: url('./assets/fonts/archivo-var.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  src: url('./assets/fonts/space-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Midnight Violet 60 / Lilac Haze 30 / Neon Yellow 10. */
+  --ground: #ede7f4;
+  --surface: #f7f3fb;
+  --surface-2: #e0d6ed;
+  --ink: #221839;
+  --muted: #665a80;
+  --lilac: #6e4f99;
+  --rule: #d5c9e6;
+  --rule-strong: #8b7ba8;
+  --accent: #e8ff3a;
+  --accent-strong: #565000;
+  --accent-ink: #221839;
+  --danger: #a32a3e;
+  --scrim: rgb(34 24 57 / 0.32);
+
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] {
+  --ground: #17102b;
+  --surface: #211838;
+  --surface-2: #2c2149;
+  --ink: #f3eefb;
+  --muted: #b3a6cc;
+  --lilac: #c9a7eb;
+  --rule: #3a2e5c;
+  --rule-strong: #75679b;
+  --accent: #e8ff3a;
+  --accent-strong: #e8ff3a;
+  --accent-ink: #17102b;
+  --danger: #ff8095;
+  --scrim: rgb(8 5 16 / 0.66);
+
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+
+  /* Rows are buttons: preflight would give them the page's looser line height. */
+  button {
+    line-height: normal;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
 
 /* Cover art grid: as many columns as fit. */
 @utility grid-covers {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+/* The player bar measures itself into --player-bar-height (PlayerBar.tsx). */
+@utility bottom-deck {
+  bottom: var(--player-bar-height, 0px);
+}
+
+/* Keeps the end of a page clear of the player bar. */
+@utility pb-deck {
+  padding-bottom: calc(var(--player-bar-height, 0px) + 32px);
+}
+
+/* Seek bar and transport buttons; the rest of the bar goes to the track title. */
+@utility w-transport {
+  width: min(480px, 42vw);
 }
 
 @theme inline {
@@ -55,6 +165,11 @@
   /* One entrance per screen; always pair with motion-safe:. */
   --animate-settle: settle 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 
+  --animate-drawer: drawer-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Below this the player bar stacks its controls under the track. */
+  --breakpoint-deck: 56.3125rem;
+
   /* Square corners everywhere. */
   --radius-*: initial;
 }
@@ -63,5 +178,12 @@
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
   }
 }

@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { Button } from '@/components/legacy-button'
+import { Button } from '@/components/ui/button'
 import { CloseIcon } from '@/components/Icons'
 import { LyricsPanel, type LyricsLookup } from '@/components/LyricsPanel'
 import type { Lyrics, Song } from '@/types'
@@ -41,25 +41,25 @@ export function LyricsDrawer({
       modal={false}
     >
       <Dialog.Content
-        className="lyrics-drawer"
+        className="fixed top-0 right-0 bottom-deck z-25 flex w-100 max-w-full flex-col gap-4 overflow-y-auto overscroll-contain border-0 border-l border-solid border-rule-strong bg-surface p-6 motion-safe:animate-drawer max-lg:w-full max-lg:border-l-0 max-sm:p-4"
         onInteractOutside={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           document.getElementById('player-lyrics')?.focus()
         }}
       >
-        <div className="lyrics-drawer-head">
-          <div className="lyrics-drawer-titleblock">
-            <p className="kicker">Lyrics</p>
-            <Dialog.Title className="lyrics-drawer-title">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-0 border-b border-solid border-rule pb-3">
+          <div className="min-w-0">
+            <p className="m-0 mb-2 font-mono text-xs tracking-wide text-lilac uppercase">Lyrics</p>
+            <Dialog.Title className="m-0 text-lg leading-tight font-semibold tracking-tight wrap-anywhere">
               {song?.title ?? 'No track playing'}
             </Dialog.Title>
-            <p className="lyrics-drawer-sub">
+            <p className="m-0 mt-1 font-mono text-xs text-muted wrap-anywhere">
               {song ? song.artist || 'Unknown artist' : 'Play a track to see its lyrics.'}
             </p>
           </div>
           <Dialog.Close asChild>
-            <Button type="button" variant="ghost" aria-label="Close lyrics">
+            <Button variant="subtle" size="icon" aria-label="Close lyrics">
               <CloseIcon size={16} aria-hidden="true" />
             </Button>
           </Dialog.Close>
@@ -82,7 +82,7 @@ export function LyricsDrawer({
             onRemove={onRemove}
           />
         ) : (
-          <p className="lyrics-note">Play a track to open the lyrics.</p>
+          <p className="m-0 text-sm text-muted">Play a track to open the lyrics.</p>
         )}
       </Dialog.Content>
     </Dialog.Root>

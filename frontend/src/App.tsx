@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerBar } from '@/components/PlayerBar'
 import { LyricsDrawer } from '@/components/LyricsDrawer'
-import { Button } from '@/components/legacy-button'
-import { MoonIcon, SunIcon } from '@/components/Icons'
+import { Sidebar } from '@/components/Sidebar'
 import {
   getLyrics,
   getBlob,
@@ -172,7 +171,10 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#17102b' : '#ede7f4')
+      ?.setAttribute(
+        'content',
+        getComputedStyle(document.documentElement).getPropertyValue('--ground').trim(),
+      )
   }, [theme])
 
   useEffect(() => {
@@ -916,47 +918,16 @@ export default function App() {
   const selectedPlaylist = playlists.find((playlist) => playlist.id === selectedPlaylistId) ?? null
 
   return (
-    <div className="shell">
-      <aside className="rail">
-        <div className="rail-brand">
-          <span className="rail-mark">Neiro</span>
-          <span className="rail-tag">Personal catalogue</span>
-        </div>
+    <div className="flex min-h-screen max-lg:flex-col">
+      <Sidebar
+        items={NAV}
+        current={view}
+        theme={theme}
+        onNavigate={go}
+        onToggleTheme={toggleTheme}
+      />
 
-        <nav className="rail-nav" aria-label="Navigasi utama">
-          {NAV.map((item) => (
-            <button
-              key={item.view}
-              type="button"
-              className="rail-link"
-              aria-current={view === item.view ? 'page' : undefined}
-              onClick={() => go(item.view)}
-            >
-              <span className="rail-no">{item.no}</span>
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="rail-meta">
-          <Button
-            type="button"
-            variant="ghost"
-            className="rail-theme"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
-          >
-            {theme === 'dark' ? (
-              <SunIcon size={16} aria-hidden="true" />
-            ) : (
-              <MoonIcon size={16} aria-hidden="true" />
-            )}
-            <span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
-          </Button>
-        </div>
-      </aside>
-
-      <main className="main">
+      <main className="min-w-0 flex-1 px-9 pt-8 pb-deck max-lg:px-5 max-lg:pt-6 max-sm:px-4 max-sm:pt-5">
         {importFailures.length > 0 ? (
           <ImportFailureNotice failures={importFailures} onDismiss={() => setImportFailures([])} />
         ) : null}

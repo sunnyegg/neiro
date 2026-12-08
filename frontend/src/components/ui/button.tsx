@@ -13,6 +13,9 @@ const button = cva(
           'border-rule-strong bg-transparent text-ink hover:not-disabled:border-ink hover:not-disabled:bg-surface',
         // A faint outline for the icon action repeated on every row.
         subtle: 'border-rule bg-transparent text-ink hover:not-disabled:border-ink',
+        // Icon controls of the player; accent while switched on.
+        ghost:
+          'border-transparent bg-transparent text-ink hover:not-disabled:border-rule-strong aria-pressed:border-accent-strong aria-pressed:text-accent-strong',
         quiet:
           'border-transparent bg-transparent text-muted underline-offset-4 hover:not-disabled:text-ink hover:not-disabled:underline',
         danger:

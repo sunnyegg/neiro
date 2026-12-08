@@ -13,6 +13,8 @@ import { PageHeader } from '@/components/ui/page-header'
 import { SearchField } from '@/components/ui/search-field'
 import { Segmented } from '@/components/ui/segmented'
 import { Select } from '@/components/ui/select'
+import { Slider } from '@/components/ui/slider'
+import { Textarea } from '@/components/ui/textarea'
 
 const COLORS = [
   ['ground', 'bg-ground'],
@@ -139,6 +141,19 @@ export default function Gallery() {
           <Badge>YouTube</Badge>
           <Badge tone="accent">Synced</Badge>
         </Row>
+      </Section>
+
+      <Section title="Player controls">
+        <Row>
+          <Button variant="ghost" size="icon" aria-label="Off" aria-pressed={false}>
+            <PlayIcon size={16} aria-hidden="true" />
+          </Button>
+          <Button variant="ghost" size="icon" aria-label="On" aria-pressed>
+            <PlayIcon size={16} aria-hidden="true" />
+          </Button>
+          <Slider className="w-48" aria-label="Position" defaultValue={30} />
+        </Row>
+        <Textarea className="max-w-md" aria-label="Lyrics" defaultValue="We're no strangers to love" />
       </Section>
 
       <Section title="Field">

@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button } from '@/components/legacy-button'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { FileButton } from '@/components/ui/file-button'
+import { Textarea } from '@/components/ui/textarea'
 import { LoaderIcon, PencilIcon, TrashIcon, UploadIcon } from '@/components/Icons'
 import { activeLineIndex, parseLrc } from '@/lib/lrc'
+import { cn } from '@/lib/utils'
 import type { Lyrics, LyricsSource } from '@/types'
 
 const SOURCE_LABELS: Record<LyricsSource, string> = {
@@ -76,24 +80,25 @@ export function LyricsPanel({
     setEditing(false)
   }
 
+  const panel = 'flex min-w-0 flex-col gap-4'
+  const note = 'm-0 text-sm leading-relaxed text-muted'
+  const line = 'm-0 mb-2 leading-relaxed whitespace-pre-wrap wrap-anywhere'
+
   if (editing) {
     return (
-      <div className="lyrics stack">
-        <textarea
-          className="input lyrics-editor"
+      <div className={panel}>
+        <Textarea
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           rows={10}
           aria-label="Edit lyrics"
           placeholder="Paste plain lyrics or LRC format ([mm:ss.xx] text)"
         />
-        <div className="row">
-          <Button type="button" variant="primary" onClick={saveEdit} disabled={!draft.trim()}>
+        <div className="flex gap-2">
+          <Button variant="primary" onClick={saveEdit} disabled={!draft.trim()}>
             Save lyrics
           </Button>
-          <Button type="button" variant="secondary" onClick={() => setEditing(false)}>
-            Cancel
-          </Button>
+          <Button onClick={() => setEditing(false)}>Cancel</Button>
         </div>
       </div>
     )
@@ -101,12 +106,10 @@ export function LyricsPanel({
 
   if (lyrics?.instrumental) {
     return (
-      <div className="lyrics stack">
-        <p className="lyrics-note">This track is instrumental. No lyrics.</p>
-        <div className="row">
-          <Button type="button" variant="secondary" onClick={startEdit}>
-            Write manually
-          </Button>
+      <div className={panel}>
+        <p className={note}>This track is instrumental. No lyrics.</p>
+        <div className="flex gap-2">
+          <Button onClick={startEdit}>Write manually</Button>
         </div>
       </div>
     )
@@ -114,79 +117,86 @@ export function LyricsPanel({
 
   if (!lyrics || !lyrics.text.trim()) {
     return (
-      <div className="lyrics stack">
+      <div className={panel}>
         {lookup === 'loading' ? (
-          <p className="lyrics-note row">
-            <LoaderIcon size={14} className="spin" aria-hidden="true" /> Searching for lyrics…
+          <p className={cn(note, 'flex items-center gap-2')}>
+            <LoaderIcon size={14} className="animate-spin" aria-hidden="true" /> Searching for
+            lyrics…
           </p>
         ) : lookup === 'notfound' ? (
-          <p className="lyrics-note">
-            No lyrics found on LRCLIB or YouTube. Check the title and artist, then
-            search again or write them manually.
+          <p className={note}>
+            No lyrics found on LRCLIB or YouTube. Check the title and artist, then search again or
+            write them manually.
           </p>
         ) : lookup === 'error' ? (
-          <p className="lyrics-note">Lyrics lookup failed. Check your connection and try again.</p>
+          <p className={note}>Lyrics lookup failed. Check your connection and try again.</p>
         ) : (
-          <p className="lyrics-note">No lyrics saved yet.</p>
+          <p className={note}>No lyrics saved yet.</p>
         )}
-        <div className="row">
-          <Button type="button" variant="secondary" onClick={onFetch}>
-            Search lyrics
-          </Button>
-          <Button type="button" variant="secondary" onClick={startEdit}>
-            Write manually
-          </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={onFetch}>Search lyrics</Button>
+          <Button onClick={startEdit}>Write manually</Button>
         </div>
       </div>
     )
   }
 
+  // Fills the drawer, so only the text scrolls and the actions stay in view.
+  const view =
+    'min-h-24 flex-1 overflow-y-auto border-0 border-y border-solid border-rule py-3 [scrollbar-width:thin]'
+
   return (
-    <div className="lyrics stack">
-      <div className="lyrics-meta row">
-        <span className="source-badge">
-          {SOURCE_LABELS[lyrics.source]}
-        </span>
-        {lyrics.synced ? <span className="source-badge source-file">Synced</span> : null}
+    <div className={cn(panel, 'min-h-0 flex-1')}>
+      <div className="flex flex-wrap gap-1.5">
+        <Badge>{SOURCE_LABELS[lyrics.source]}</Badge>
+        {lyrics.synced ? <Badge tone="accent">Synced</Badge> : null}
       </div>
 
       {timed ? (
-        <div className="lyrics-view lyrics-synced" ref={scrollRef} aria-live="off">
-          {timed.map((line, index) => (
+        <div className={view} ref={scrollRef} aria-live="off">
+          {timed.map((item, index) => (
             <p
-              key={`${line.timeMs}-${index}`}
+              key={`${item.timeMs}-${index}`}
               ref={index === activeIndex ? activeRef : undefined}
-              className={index === activeIndex ? 'is-active' : undefined}
+              aria-current={index === activeIndex ? 'true' : undefined}
+              className={cn(
+                line,
+                'relative pl-3 transition-colors',
+                index === activeIndex
+                  ? 'font-semibold text-ink before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:bg-accent-strong'
+                  : 'text-muted',
+              )}
             >
-              {line.text || '♪'}
+              {item.text || '♪'}
             </p>
           ))}
         </div>
       ) : (
-        <div className="lyrics-view">
-          {lyrics.text.split('\n').map((line, index) => (
-            <p key={index}>{line || ' '}</p>
+        <div className={view}>
+          {lyrics.text.split('\n').map((text, index) => (
+            <p key={index} className={line}>
+              {text || ' '}
+            </p>
           ))}
         </div>
       )}
 
-      <div className="row">
-        <Button type="button" variant="secondary" onClick={startEdit}>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={startEdit}>
           <PencilIcon size={14} aria-hidden="true" /> Edit
         </Button>
-        <label className="secondary-button file-button">
+        <FileButton
+          label="Upload .txt / .lrc"
+          accept=".txt,.lrc,text/plain"
+          size="md"
+          visibleText
+          onFiles={(files) => {
+            if (files[0]) onUpload(files[0])
+          }}
+        >
           <UploadIcon size={14} aria-hidden="true" /> Upload .txt / .lrc
-          <input
-            type="file"
-            accept=".txt,.lrc,text/plain"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              if (file) onUpload(file)
-              event.target.value = ''
-            }}
-          />
-        </label>
-        <Button type="button" variant="quiet" onClick={onRemove}>
+        </FileButton>
+        <Button variant="quiet" onClick={onRemove}>
           <TrashIcon size={14} aria-hidden="true" /> Remove
         </Button>
       </div>

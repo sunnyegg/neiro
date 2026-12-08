@@ -34,7 +34,7 @@ export function ImportFailureNotice({ failures, onDismiss }: ImportFailureNotice
             <span className="text-muted">{failure.reason}</span>
             {failure.url ? (
               <a
-                className="self-start text-accent-strong"
+                className="self-start text-accent-strong underline"
                 href={failure.url}
                 target="_blank"
                 rel="noreferrer noopener"

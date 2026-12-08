@@ -15,17 +15,12 @@ all at `/#/ui` while the dev server runs (both themes).
 - One `primary` button per view or dialog. Everything else is `secondary`,
   `quiet`, or `danger` for destructive actions.
 - Square corners. Uppercase mono is for control labels and badges only.
-- Do not add to `styles.css`. It is the old stylesheet and only shrinks.
+- No other stylesheets. A rule many places need becomes a component here or a
+  `@utility` in `index.css`.
 
 `pnpm lint` enforces the mechanical rules (`scripts/check-design.mjs`).
 
-## Moving a screen over
+## Checking a change
 
-1. Take a WebKitGTK screenshot of the screen as it is.
-2. Replace its classes and `legacy-button` with components and utilities.
-3. Delete the CSS it no longer uses from `styles.css`.
-4. Remove it from `NOT_MIGRATED` and lower `MAX_STYLES_LINES`.
-5. Screenshot again and compare, in both themes.
-
-When `NOT_MIGRATED` is empty: delete `styles.css` and `legacy-button.tsx`, keep
-the theme variables and fonts in `index.css`, and turn on Tailwind's preflight.
+Colours switch with `data-theme` on `<html>`, so look at both themes. The app
+runs in WebKitGTK; `verify-task` has a headless screenshot script for it.

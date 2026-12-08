@@ -82,19 +82,14 @@ Walk through the flow the way the user would, then check:
 - both themes if colours changed
 - the other screens that share the classes you touched
 
-New UI uses `frontend/src/components/ui` (rules in its README, gallery at
-`/#/ui`). Screens not yet moved still use the global `styles.css`, which has
-caused real bugs that every test passed:
+UI is built from `frontend/src/components/ui` (rules in its README, gallery at
+`/#/ui`). A change to a component or to `index.css` reaches every screen that
+uses it, so check those screens, not only the one the task named.
 
-- **Class names collide.** Grep a new class name in `styles.css` and the
-  components before using it.
-- **Order beats intent.** A modifier such as `.my-dialog` loses to
-  `.confirm-dialog` when that rule comes later. Check the rendered size, not the
-  rule you wrote.
 - A screenshot that looks faded or blank may have caught the entrance animation.
 
 With no browser tool, render the component with `react-dom/server` plus
-`styles.css` into a temp file, and report that interaction was not tested.
+the built CSS into a temp file, and report that interaction was not tested.
 
 ### Check the desktop engine too
 
@@ -118,7 +113,7 @@ focus from whatever they are doing.
 It starts with an empty library. Reach the state you need with `--js`, repeated
 for each step (write test rows to IndexedDB `rak-lagu` and reload, then click
 buttons), or render the
-component with `react-dom/server` plus `styles.css` into a temp HTML file and
+component with `react-dom/server` plus the built CSS into a temp HTML file and
 pass its `file://` path. Open the PNG and compare neighbouring controls: same
 height, border, background and label style.
 

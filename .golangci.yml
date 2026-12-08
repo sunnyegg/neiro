@@ -1,0 +1,17 @@
+version: '2'
+
+run:
+  tests: false
+
+linters:
+  default: standard
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      # The API returns user-facing error strings that read as sentences.
+      - linters:
+          - staticcheck
+        text: 'ST1005'
+    paths:
+      - frontend/node_modules

@@ -1,0 +1,4 @@
+# pnpm 11 reads build-script approvals and other settings from this file.
+# esbuild's postinstall must run for Vite to have a working binary.
+allowBuilds:
+  esbuild: true

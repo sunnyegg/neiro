@@ -34,6 +34,16 @@ is no separate server to start.
 ## Commands
 
 ```bash
+make install     # system deps, Wails CLI, Go modules, frontend packages
+make dev         # Vite dev server + live Go rebuilds
+make build       # bin/neiro
+make test        # Go tests (make test-fe for frontend)
+make doctor      # check Wails system dependencies
+```
+
+The equivalent Wails commands:
+
+```bash
 wails3 dev      # Vite dev server + live Go rebuilds
 wails3 build    # bin/neiro (bin/neiro.exe on Windows)
 wails3 package  # platform installer/bundle

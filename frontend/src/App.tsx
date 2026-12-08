@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerBar } from '@/components/PlayerBar'
 import { LyricsDrawer } from '@/components/LyricsDrawer'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/legacy-button'
 import { MoonIcon, SunIcon } from '@/components/Icons'
 import {
   getBlob,

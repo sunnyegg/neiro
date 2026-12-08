@@ -40,7 +40,7 @@ evidence from here or from a test that really covers it.
 | --- | --- |
 | `internal/api` | Call the endpoint for real (below). Include a bad input. |
 | yt-dlp, YouTube, LRCLIB or any outside service | One live call. Fakes in tests only repeat our own assumption about the response. |
-| `frontend/` UI or `styles.css` | See it in a browser, then in WebKitGTK (below). |
+| `frontend/` UI or styles | See it in a browser, then in WebKitGTK (below). |
 | Playback, media keys, desktop integration, performance | The desktop window; a browser does not cover it (below). |
 | Stored data (`lib/db.ts`, types, backfills) | Check with data saved by the old code, not only fresh data. |
 | Build tags, `main.go`, Taskfiles | `make build`, and `make dev` if the dev setup changed. |
@@ -82,8 +82,9 @@ Walk through the flow the way the user would, then check:
 - both themes if colours changed
 - the other screens that share the classes you touched
 
-All styles live in one global `styles.css`, which has caused real bugs that every
-test passed:
+New UI uses `frontend/src/components/ui` (rules in its README, gallery at
+`/#/ui`). Screens not yet moved still use the global `styles.css`, which has
+caused real bugs that every test passed:
 
 - **Class names collide.** Grep a new class name in `styles.css` and the
   components before using it.

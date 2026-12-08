@@ -10,7 +10,8 @@ is no separate server to start.
 ## How it fits together
 
 - **UI** (`frontend/`): React 19, Vite 8, TypeScript, Tailwind v4. It is
-  built into `frontend/dist` and embedded into the binary.
+  built into `frontend/dist` and embedded into the binary. Components and
+  design rules are in `frontend/src/components/ui/`.
 - **API** (`internal/api`): `/api/health`, `/api/youtube/resolve`,
   `/api/audio/import`, `/api/youtube/audio/:id`, `/api/youtube/artwork/:id`, `/api/youtube/lyrics/:id`.
   It plugs into the Wails asset server as middleware, so the UI's

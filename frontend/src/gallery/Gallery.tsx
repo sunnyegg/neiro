@@ -1,0 +1,168 @@
+import { useState, type ReactNode } from 'react'
+import { PlayIcon, SunIcon, UploadIcon } from '@/components/Icons'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { PageHeader } from '@/components/ui/page-header'
+import { Segmented } from '@/components/ui/segmented'
+import { Select } from '@/components/ui/select'
+
+const COLORS = [
+  ['ground', 'bg-ground'],
+  ['surface', 'bg-surface'],
+  ['surface-2', 'bg-surface-2'],
+  ['ink', 'bg-ink'],
+  ['muted', 'bg-muted'],
+  ['lilac', 'bg-lilac'],
+  ['rule', 'bg-rule'],
+  ['rule-strong', 'bg-rule-strong'],
+  ['accent', 'bg-accent'],
+  ['accent-strong', 'bg-accent-strong'],
+  ['danger', 'bg-danger'],
+] as const
+
+const SIZES = [
+  ['2xl', 'text-2xl', 'Page title'],
+  ['xl', 'text-xl', 'Large title'],
+  ['lg', 'text-lg', 'Section or dialog title'],
+  ['base', 'text-base', 'Body and song titles'],
+  ['sm', 'text-sm', 'Secondary text'],
+  ['xs', 'text-xs', 'Labels and counts'],
+] as const
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="m-0 text-lg font-semibold tracking-tight">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+const Row = ({ children }: { children: ReactNode }) => (
+  <div className="flex flex-wrap items-center gap-2">{children}</div>
+)
+
+export default function Gallery() {
+  const [light, setLight] = useState(false)
+  const [view, setView] = useState<'songs' | 'albums'>('songs')
+  const [open, setOpen] = useState(false)
+
+  function toggleTheme() {
+    document.documentElement.dataset.theme = light ? 'dark' : 'light'
+    setLight(!light)
+  }
+
+  return (
+    <main className="mx-auto flex max-w-4xl flex-col gap-8 p-8">
+      <PageHeader title="Components" meta="The design system, in the current theme.">
+        <Button onClick={toggleTheme}>
+          <SunIcon size={14} aria-hidden="true" /> Switch theme
+        </Button>
+      </PageHeader>
+
+      <Section title="Buttons">
+        {(['md', 'lg'] as const).map((size) => (
+          <Row key={size}>
+            <Button size={size} variant="primary">
+              <PlayIcon size={14} aria-hidden="true" /> Primary
+            </Button>
+            <Button size={size}>Secondary</Button>
+            <Button size={size} variant="quiet">
+              Quiet
+            </Button>
+            <Button size={size} variant="danger">
+              Danger
+            </Button>
+            <Button size={size} variant="primary" disabled>
+              Disabled
+            </Button>
+            <Button size={size === 'md' ? 'icon' : 'icon-lg'} aria-label="Upload">
+              <UploadIcon size={16} aria-hidden="true" />
+            </Button>
+          </Row>
+        ))}
+      </Section>
+
+      <Section title="Toolbar (md)">
+        <Row>
+          <Select aria-label="Sort by" defaultValue="recent">
+            <option value="recent">Recently added</option>
+            <option value="title">Title</option>
+          </Select>
+          <Segmented
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              ['songs', 'Songs'],
+              ['albums', 'Albums'],
+            ]}
+          />
+          <Button>Select</Button>
+        </Row>
+      </Section>
+
+      <Section title="Form (lg)">
+        <Row>
+          <Input aria-label="Link" placeholder="Paste a YouTube link" className="max-w-xs" />
+          <Select selectSize="lg" aria-label="Song" defaultValue="">
+            <option value="">Add a song from your library…</option>
+          </Select>
+          <Button size="lg" variant="primary">
+            Add
+          </Button>
+        </Row>
+        <Row>
+          <Checkbox aria-label="Unchecked" />
+          <Checkbox aria-label="Checked" defaultChecked />
+          <Checkbox aria-label="Disabled" disabled />
+          <Badge>YouTube</Badge>
+          <Badge tone="accent">Synced</Badge>
+        </Row>
+      </Section>
+
+      <Section title="Dialog">
+        <Row>
+          <Button onClick={() => setOpen(true)}>Open dialog</Button>
+        </Row>
+        {open ? (
+          <Dialog
+            title="Delete this song?"
+            description="It will be removed from your library and every playlist."
+            onClose={() => setOpen(false)}
+            footer={
+              <>
+                <Button onClick={() => setOpen(false)}>Cancel</Button>
+                <Button variant="primary" onClick={() => setOpen(false)}>
+                  Delete
+                </Button>
+              </>
+            }
+          />
+        ) : null}
+      </Section>
+
+      <Section title="Type">
+        {SIZES.map(([name, className, use]) => (
+          <p key={name} className={`m-0 ${className}`}>
+            {name}: {use}
+          </p>
+        ))}
+      </Section>
+
+      <Section title="Colours">
+        <Row>
+          {COLORS.map(([name, className]) => (
+            <div key={name} className="flex w-24 flex-col gap-1">
+              <span className={`h-9 border border-solid border-rule-strong ${className}`} />
+              <span className="font-mono text-xs text-muted">{name}</span>
+            </div>
+          ))}
+        </Row>
+      </Section>
+    </main>
+  )
+}

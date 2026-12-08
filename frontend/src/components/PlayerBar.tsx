@@ -13,7 +13,7 @@ import {
   VolumeIcon,
   VolumeOffIcon,
 } from '@/components/Icons'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/legacy-button'
 import type { Player } from '@/lib/player'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { RepeatMode, Song } from '@/types'

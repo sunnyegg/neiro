@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/legacy-button'
 import type { TrackFailure } from '@/lib/ytdlp'
 
 type ImportFailureNoticeProps = {

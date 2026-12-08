@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/legacy-button'
 import { CloseIcon } from '@/components/Icons'
 import { LyricsPanel, type LyricsLookup } from '@/components/LyricsPanel'
 import type { Lyrics, Song } from '@/types'

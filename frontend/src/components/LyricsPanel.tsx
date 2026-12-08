@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/legacy-button'
 import { LoaderIcon, PencilIcon, TrashIcon, UploadIcon } from '@/components/Icons'
 import { activeLineIndex, parseLrc } from '@/lib/lrc'
 import type { Lyrics, LyricsSource } from '@/types'

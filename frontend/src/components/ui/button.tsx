@@ -1,51 +1,46 @@
-import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
+import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50',
+const button = cva(
+  'inline-flex shrink-0 cursor-pointer appearance-none items-center justify-center gap-2 rounded-none border border-solid font-mono text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-colors disabled:cursor-default disabled:opacity-40',
   {
     variants: {
       variant: {
-        primary: 'primary-button',
-        secondary: 'secondary-button',
-        quiet: 'quiet-button',
-        ghost: 'icon-button',
-        text: 'text-action',
-        danger: 'danger-button',
+        primary: 'border-accent-strong bg-accent text-accent-ink hover:not-disabled:bg-accent/85',
+        secondary:
+          'border-rule-strong bg-transparent text-ink hover:not-disabled:border-ink hover:not-disabled:bg-surface',
+        quiet:
+          'border-transparent bg-transparent text-muted underline-offset-4 hover:not-disabled:text-ink hover:not-disabled:underline',
+        danger:
+          'border-danger/55 bg-transparent text-danger hover:not-disabled:border-danger hover:not-disabled:bg-danger/10',
       },
+      // md sits in toolbars and rows; lg sits beside text fields.
       size: {
-        default: '',
-        sm: '',
-        icon: '',
+        md: 'h-9 px-3.5',
+        lg: 'h-11 px-4',
+        icon: 'size-9 p-0',
+        'icon-lg': 'size-11 p-0',
       },
     },
-    defaultVariants: {
-      variant: 'primary',
-      size: 'default',
-    },
+    defaultVariants: { variant: 'secondary', size: 'md' },
   },
 )
 
-function Button({
-  className,
-  variant,
-  size,
-  asChild = false,
-  ...props
-}: React.ComponentProps<'button'> &
-  VariantProps<typeof buttonVariants> & {
+type ButtonProps = ComponentProps<'button'> &
+  VariantProps<typeof button> & {
+    /** Style the child element instead, e.g. a label that opens a file picker. */
     asChild?: boolean
-  }) {
+  }
+
+export function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
   const Comp = asChild ? Slot : 'button'
   return (
     <Comp
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      type={asChild ? undefined : 'button'}
+      className={cn(button({ variant, size }), className)}
       {...props}
     />
   )
 }
-
-export { Button }

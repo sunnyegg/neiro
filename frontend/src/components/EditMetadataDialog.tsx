@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/legacy-button'
 import { normalizeName } from '@/lib/catalog'
 import type { Album, Artist, Song } from '@/types'
 

@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/legacy-button'
 import { ImportFailureNotice } from '@/components/ImportFailureNotice'
 import { ImportPreviewTable } from '@/components/ImportPreviewTable'
 import { LoaderIcon } from '@/components/Icons'

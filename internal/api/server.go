@@ -26,6 +26,8 @@ const (
 type Server struct {
 	YT         *YTDLP
 	HTTPClient *http.Client
+	// Version is the app release, reported by /api/health.
+	Version string
 
 	activeDownloads atomic.Int32
 	mux             *http.ServeMux
@@ -87,9 +89,10 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
-		"ok":    true,
-		"app":   "neiro",
-		"ytdlp": s.YT.Version(r.Context()),
+		"ok":      true,
+		"app":     "neiro",
+		"version": s.Version,
+		"ytdlp":   s.YT.Version(r.Context()),
 	})
 }
 

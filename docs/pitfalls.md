@@ -66,6 +66,12 @@ raise the client version in `internal/api/ytmusic.go` first.
 was refused.
 **Instead:** keep `server.host: '127.0.0.1'` in `vite.config.ts`.
 
+### `make dev` and a release build share their output
+**What happened:** a build run while `make dev` was up wrote to the same
+`bin/neiro` and `frontend/dist`, and a test run read files mid-rewrite.
+**Instead:** the release scripts refuse to run beside it. To check a build while
+the user is developing, build from a copy of the repo.
+
 ### Some tools listen on every interface by default
 **What happened:** `gtk4-broadwayd`, used for headless screenshots, opened a port
 to the whole network.

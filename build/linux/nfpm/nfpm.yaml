@@ -9,16 +9,14 @@ platform: 'linux'
 version: '0.1.0'
 section: 'default'
 priority: 'extra'
-maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
+maintainer: 'Adila'
 description: 'Personal music library'
 vendor: 'Adila'
-homepage: 'https://wails.io'
-license: 'MIT'
 release: '1'
 
 contents:
   - src: './bin/neiro'
-    dst: '/usr/local/bin/neiro'
+    dst: '/usr/bin/neiro'
   - src: './build/appicon.png'
     dst: '/usr/share/icons/hicolor/128x128/apps/neiro.png'
   - src: './build/linux/neiro.desktop'
@@ -28,6 +26,14 @@ contents:
 depends:
   - libgtk-4-1
   - libwebkitgtk-6.0-4
+  # WebKitGTK plays audio through GStreamer; without these m4a and opus fail.
+  - gstreamer1.0-plugins-base
+  - gstreamer1.0-plugins-good
+  - gstreamer1.0-plugins-bad
+  - gstreamer1.0-libav
+# Needed for importing. Distro builds can be too old; see README.
+recommends:
+  - yt-dlp
 
 # Distribution-specific overrides for different package formats
 overrides:

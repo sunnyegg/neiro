@@ -75,6 +75,12 @@ func TestHealth(t *testing.T) {
 		t.Fatalf("got %d %v", rec.Code, body)
 	}
 
+	server := newTestServer(&fakeRunner{}, nil)
+	server.Version = "1.2.3"
+	if body := decode(t, do(t, server, "GET", "/api/health", "")); body["version"] != "1.2.3" {
+		t.Fatalf("health should report the app version, got %v", body)
+	}
+
 	rec = do(t, newTestServer(&fakeRunner{}, nil), "GET", "/api/health", "")
 	if body := decode(t, rec); body["ytdlp"] != nil {
 		t.Fatalf("missing binary should report ytdlp=null, got %v", body)

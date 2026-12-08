@@ -24,6 +24,23 @@ is no separate server to start.
   `rak-lagu`) inside the app's own profile and persists across launches.
   Moving it to SQLite and audio files on disk is planned.
 
+## Releasing
+
+The version lives in `VERSION`. Change it with `make version V=0.2.0`, which
+updates every copy (a test fails if one is missed), commit, then tag `v0.2.0`.
+
+```bash
+make release          # both platforms, with SHA256SUMS
+make release-linux    # bin/release/*.deb and *.tar.gz
+make release-windows  # bin/release/*.zip, cross-compiled from Linux
+```
+
+- The `.deb` is for Ubuntu 24.04 or Debian 13 and newer (GTK 4, WebKitGTK 6).
+- With NSIS installed (`sudo apt-get install nsis`) the Windows build also makes
+  an installer; without it, only the `.zip`.
+- Windows needs the WebView2 runtime (part of Windows 11) and `yt-dlp.exe` next
+  to `neiro.exe` or on `PATH` for imports.
+
 ## Requirements
 
 - Go 1.26+ (Wails v3.1.0 requires it; `GOTOOLCHAIN=auto` downloads it).

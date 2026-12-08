@@ -4,7 +4,7 @@ WAILS3_VERSION ?= v3.1.0
 PNPM ?= pnpm
 GOLANGCI_LINT_VERSION ?= v2.13.1
 
-.PHONY: help install deps system-deps build dev run package test test-fe lint lint-fe typecheck fmt doctor clean
+.PHONY: help version release release-linux release-windows install deps system-deps build dev run package test test-fe lint lint-fe typecheck fmt doctor clean
 
 help:
 	@printf '%s\n' \
@@ -15,6 +15,8 @@ help:
 		'dev         Run the app in development mode (Vite + live Go rebuilds)' \
 		'run         Run the built binary' \
 		'package     Build a platform installer/bundle' \
+		'version     Set the app version: make version V=X.Y.Z' \
+		'release     Build the Linux and Windows releases into bin/release' \
 		'test        Run all Go tests' \
 		'test-fe     Run frontend tests' \
 		'fmt         Format Go source files' \
@@ -51,6 +53,18 @@ run:
 
 package:
 	$(WAILS3) package
+
+version:
+	scripts/set-version.sh $(V)
+
+release-linux:
+	scripts/build-linux.sh
+
+release-windows:
+	scripts/build-windows.sh
+
+release: release-linux release-windows
+	cd bin/release && sha256sum neiro-* > SHA256SUMS
 
 test:
 	$(GO) test ./...

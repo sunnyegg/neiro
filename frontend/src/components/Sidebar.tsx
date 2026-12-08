@@ -68,7 +68,7 @@ export function Sidebar<View extends string>({
         })}
       </nav>
 
-      <div className="mt-auto flex flex-col max-lg:mt-0">
+      <div className="mt-auto flex flex-col gap-2 max-lg:mt-0">
         <Button
           variant="subtle"
           className="justify-start text-muted hover:not-disabled:text-ink max-lg:size-10 max-lg:justify-center max-lg:p-0"
@@ -82,6 +82,7 @@ export function Sidebar<View extends string>({
           )}
           <span className="max-lg:hidden">{themeLabel}</span>
         </Button>
+        <span className="font-mono text-xs text-muted max-lg:hidden">v{__APP_VERSION__}</span>
       </div>
     </aside>
   )

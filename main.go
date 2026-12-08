@@ -17,6 +17,7 @@ var assets embed.FS
 
 func main() {
 	server := api.NewDefaultServer()
+	server.Version = appVersion()
 	startDevAPI(server)
 
 	app := application.New(application.Options{

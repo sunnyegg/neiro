@@ -13,12 +13,10 @@ const NOT_MIGRATED = new Set([
   'components/LyricsPanel.tsx',
   'components/PlayerBar.tsx',
   'components/legacy-button.tsx',
-  'screens/ArtistsScreen.tsx',
-  'screens/HomeScreen.tsx',
 ])
 
 // The old stylesheet may only shrink. Lower this after moving a screen.
-const MAX_STYLES_LINES = 1336
+const MAX_STYLES_LINES = 1088
 
 const RULES = [
   [/legacy-button/, 'use Button from components/ui/button'],

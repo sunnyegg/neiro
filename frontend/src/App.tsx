@@ -1022,6 +1022,7 @@ export default function App() {
             albums={albums}
             songs={songs}
             status={status}
+            activeSongId={player.activeSongId}
             onRenameArtist={renameArtistEntity}
             onMergeArtists={mergeArtistEntities}
             onDeleteArtist={deleteArtistEntity}

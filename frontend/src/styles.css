@@ -223,17 +223,6 @@ h3 {
 
 /* --- Screen head --- */
 
-.screen-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-5);
-  flex-wrap: wrap;
-  border-bottom: 1px solid var(--rule-strong);
-  padding-bottom: 18px;
-  margin-bottom: 26px;
-}
-
 .kicker {
   margin: 0 0 8px;
   font-family: var(--font-mono);
@@ -241,19 +230,6 @@ h3 {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--lilac);
-}
-
-.screen-head h1 {
-  margin: 0;
-  font-size: clamp(30px, 3.6vw, 44px);
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
-.screen-sub {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 15px;
 }
 
 /* --- Layout primitives --- */
@@ -267,12 +243,6 @@ h3 {
 .stack {
   display: grid;
   gap: var(--space-4);
-}
-
-.panel {
-  border: 0;
-  background: transparent;
-  padding: 0;
 }
 
 /* --- Controls --- */
@@ -410,12 +380,6 @@ textarea.input {
   border-color: var(--accent-strong);
 }
 
-.form-error {
-  margin: 0;
-  color: var(--danger);
-  font-size: 13px;
-}
-
 /* --- Library --- */
 
 /* --- Song rows --- */
@@ -495,40 +459,6 @@ textarea.input {
   gap: var(--space-5);
   border-left: 1px solid var(--rule);
   padding-left: var(--space-5);
-}
-
-.detail-title {
-  min-width: 0;
-}
-
-.detail-title h2 {
-  margin: 0;
-  font-size: 26px;
-  line-height: 1.12;
-  overflow-wrap: anywhere;
-}
-
-.detail-title p {
-  margin: 6px 0 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
-.detail-actions {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.detail-placeholder {
-  position: sticky;
-  top: 34px;
-  border: 1px dashed var(--rule-strong);
-  padding: var(--space-5);
-  color: var(--muted);
-  font-size: 14px;
 }
 
 /* --- Lyrics --- */
@@ -705,143 +635,6 @@ textarea.input {
 /* --- Playlist --- */
 
 /* --- Artists --- */
-
-.artists-layout {
-  display: grid;
-  gap: var(--space-7);
-  align-items: start;
-}
-
-.artists-layout.has-detail {
-  grid-template-columns: 300px minmax(0, 1fr);
-}
-
-.artist-list {
-  display: grid;
-  border-top: 1px solid var(--rule);
-}
-
-.artist-card {
-  position: relative;
-  border-bottom: 1px solid var(--rule);
-}
-
-.artist-card.is-active::before {
-  content: '';
-  position: absolute;
-  left: -10px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: var(--accent-strong);
-}
-
-.artist-open {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  padding: 12px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.artist-card.is-active .song-title {
-  color: var(--accent-strong);
-}
-
-.artist-detail {
-  display: grid;
-  gap: var(--space-5);
-  border-left: 1px solid var(--rule);
-  padding-left: var(--space-5);
-}
-
-.merge-form {
-  border-top: 1px solid var(--rule);
-  padding-top: var(--space-4);
-}
-
-.album-groups {
-  display: grid;
-  gap: var(--space-5);
-}
-
-.album-group {
-  border-top: 1px solid var(--rule);
-}
-
-.album-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.album-titleblock {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.album-title {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.album-meta {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.album-rename {
-  width: 100%;
-  gap: var(--space-2);
-}
-
-.album-rename .input {
-  flex: 1;
-  min-width: 0;
-}
-
-.artist-track {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 60px 36px;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 8px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.artist-track-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.artist-track .icon-button {
-  width: 36px;
-  min-width: 36px;
-  min-height: 36px;
-  border-color: transparent;
-}
-
-.artist-track .icon-button:hover:not(:disabled) {
-  border-color: var(--rule-strong);
-}
 
 /* --- Import --- */
 
@@ -1064,10 +857,6 @@ textarea.input {
 /* Satu entrance per layar. */
 @media (prefers-reduced-motion: no-preference) {
 
-  .screen-head {
-    animation: settle 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
   @keyframes settle {
     from {
       opacity: 0;
@@ -1180,25 +969,6 @@ textarea.input {
 
 @media (max-width: 1100px) {
 
-  .artist-card.is-active::before {
-    left: 0;
-  }
-
-  .artists-layout.has-detail {
-    grid-template-columns: 1fr;
-  }
-
-  .artist-detail {
-    border-left: 0;
-    padding-left: 0;
-    border-top: 1px solid var(--rule-strong);
-    padding-top: var(--space-5);
-  }
-
-  .detail-placeholder {
-    display: none;
-  }
-
   .detail {
     border-left: 0;
     padding-left: 0;
@@ -1256,26 +1026,8 @@ textarea.input {
     padding: 20px 18px 170px;
   }
 
-  .screen-head h1 {
-    font-size: 30px;
-  }
-
-  .screen-sub {
-    font-size: 14px;
-  }
-
   .song-duration {
     min-width: 44px;
-  }
-
-  .artist-track {
-    grid-template-columns: minmax(0, 1fr) 44px 32px;
-  }
-
-  .artist-track .icon-button {
-    width: 32px;
-    min-width: 32px;
-    min-height: 32px;
   }
 
   .input,

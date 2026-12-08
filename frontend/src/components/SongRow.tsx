@@ -12,6 +12,8 @@ import type { Song } from '@/types'
 type SongRowProps = {
   song: Song
   number: number
+  /** Second line; defaults to the artist. Empty hides it, as on the artist's own page. */
+  subtitle?: string
   /** Cover and album columns; off inside an album, where both repeat. */
   showAlbum: boolean
   active: boolean
@@ -44,6 +46,7 @@ function Thumb({ song }: { song: Song }) {
 export function SongRow({
   song,
   number,
+  subtitle = song.artist || 'Unknown artist',
   showAlbum,
   active,
   selecting = false,
@@ -85,7 +88,7 @@ export function SongRow({
       )}
       <button
         type="button"
-        className="flex min-w-0 flex-1 cursor-pointer appearance-none items-center gap-4 border-0 bg-transparent px-0 py-2 text-left font-sans text-base text-ink"
+        className="flex min-h-11 min-w-0 flex-1 cursor-pointer appearance-none items-center gap-4 border-0 bg-transparent px-0 py-2 text-left font-sans text-base text-ink"
         onClick={selecting ? onToggleSelect : onPlay}
         aria-current={active ? 'true' : undefined}
         aria-pressed={selecting ? checked : undefined}
@@ -101,9 +104,11 @@ export function SongRow({
             >
               {song.title}
             </span>
-            <span className="truncate font-mono text-xs tracking-wide text-muted uppercase">
-              {song.artist || 'Unknown artist'}
-            </span>
+            {subtitle ? (
+              <span className="truncate font-mono text-xs tracking-wide text-muted uppercase">
+                {subtitle}
+              </span>
+            ) : null}
           </span>
         </span>
         {showAlbum ? (

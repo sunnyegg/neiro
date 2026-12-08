@@ -1,9 +1,14 @@
-import { useState } from 'react'
-import { Button } from '@/components/legacy-button'
+import { useState, type ReactNode } from 'react'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { EmptyState } from '@/components/EmptyState'
-import { PencilIcon, PlayIcon, TrashIcon } from '@/components/Icons'
-import { formatTime } from '@/lib/format'
+import { PencilIcon, TrashIcon } from '@/components/Icons'
+import { SongRow } from '@/components/SongRow'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { ListItem } from '@/components/ui/list-item'
+import { MasterDetail } from '@/components/ui/master-detail'
+import { PageHeader } from '@/components/ui/page-header'
+import { Select } from '@/components/ui/select'
 import { preferredSourceIndex } from '@/lib/song'
 import type { Album, Artist, LoadStatus, Song } from '@/types'
 
@@ -12,6 +17,7 @@ type ArtistsScreenProps = {
   albums: Album[]
   songs: Song[]
   status: LoadStatus
+  activeSongId: string | null
   onRenameArtist: (artistId: string, name: string) => string | null
   onMergeArtists: (sourceId: string, targetId: string) => string | null
   onDeleteArtist: (artistId: string) => string | null
@@ -19,34 +25,58 @@ type ArtistsScreenProps = {
   onPlay: (song: Song, sourceIndex: number) => void
 }
 
-function ArtistTrack({
-  song,
-  caption,
-  onPlay,
-}: {
-  song: Song
-  caption?: string
+const countOf = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
+
+type AlbumTracksProps = {
+  title: string
+  tracks: Song[]
+  activeSongId: string | null
+  /** Show each song's album under its title, for the songs outside any album. */
+  showAlbumName?: boolean
   onPlay: (song: Song, sourceIndex: number) => void
-}) {
+  /** The rename button or form of an album. */
+  heading?: ReactNode
+  action?: ReactNode
+}
+
+function AlbumTracks({
+  title,
+  tracks,
+  activeSongId,
+  showAlbumName = false,
+  onPlay,
+  heading,
+  action,
+}: AlbumTracksProps) {
   return (
-    <div className="artist-track">
-      <span className="artist-track-text">
-        <span className="song-title">{song.title}</span>
-        {caption ? <span className="song-sub">{caption}</span> : null}
-      </span>
-      <span className="song-duration">
-        {song.durationSec > 0 ? formatTime(song.durationSec) : '—'}
-      </span>
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={() => onPlay(song, preferredSourceIndex(song))}
-        disabled={song.sources.length === 0}
-        aria-label={`Play ${song.title}`}
-      >
-        <PlayIcon size={16} aria-hidden="true" />
-      </Button>
-    </div>
+    <section className="flex flex-col">
+      <div className="flex items-center justify-between gap-3 pb-2">
+        {heading ?? (
+          <>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h3 className="m-0 truncate text-base font-semibold tracking-tight">{title}</h3>
+              <span className="font-mono text-xs tracking-wide text-muted uppercase">
+                {countOf(tracks.length, 'song')}
+              </span>
+            </div>
+            {action}
+          </>
+        )}
+      </div>
+      <ol className="m-0 list-none border-0 border-t border-solid border-rule p-0">
+        {tracks.map((song, index) => (
+          <SongRow
+            key={song.id}
+            song={song}
+            number={index + 1}
+            subtitle={showAlbumName ? song.album : ''}
+            showAlbum={false}
+            active={activeSongId === song.id}
+            onPlay={() => onPlay(song, preferredSourceIndex(song))}
+          />
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -55,6 +85,7 @@ type ArtistDetailProps = {
   artists: Artist[]
   albums: Album[]
   songs: Song[]
+  activeSongId: string | null
   onRename: (artistId: string, name: string) => string | null
   onMerge: (sourceId: string, targetId: string) => string | null
   onDelete: (artistId: string) => string | null
@@ -69,6 +100,7 @@ function ArtistDetail({
   artists,
   albums,
   songs,
+  activeSongId,
   onRename,
   onMerge,
   onDelete,
@@ -146,50 +178,46 @@ function ArtistDetail({
   }
 
   return (
-    <section className="artist-detail" aria-label={`Artist ${artist.name}`}>
-      <div className="detail-title">
-        {renaming ? (
-          <div className="stack">
-            <input
-              className="input"
+    <section className="flex flex-col gap-4" aria-label={`Artist ${artist.name}`}>
+      {renaming ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex gap-2">
+            <Input
               value={nameDraft}
               onChange={(event) => setNameDraft(event.target.value)}
               aria-label="Artist name"
               maxLength={120}
             />
-            <div className="row">
-              <Button type="button" variant="primary" onClick={submitRename}>
-                Save
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setRenaming(false)
-                  setNameError(null)
-                  setNameDraft(artist.name)
-                }}
-              >
-                Cancel
-              </Button>
-            </div>
-            {nameError ? <p className="form-error">{nameError}</p> : null}
+            <Button size="lg" onClick={submitRename}>
+              Save
+            </Button>
+            <Button
+              size="lg"
+              variant="quiet"
+              onClick={() => {
+                setRenaming(false)
+                setNameError(null)
+                setNameDraft(artist.name)
+              }}
+            >
+              Cancel
+            </Button>
           </div>
-        ) : (
-          <>
-            <h2>{artist.name}</h2>
-            <p>
-              {artistSongs.length} {artistSongs.length === 1 ? 'song' : 'songs'} ·{' '}
-              {artistAlbums.length} {artistAlbums.length === 1 ? 'album' : 'albums'}
-            </p>
-          </>
-        )}
-      </div>
+          {nameError ? <p className="m-0 text-sm text-danger">{nameError}</p> : null}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <h2 className="m-0 text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
+            {artist.name}
+          </h2>
+          <p className="m-0 font-mono text-xs text-muted">
+            {countOf(artistSongs.length, 'song')}, {countOf(artistAlbums.length, 'album')}
+          </p>
+        </div>
+      )}
 
-      <div className="detail-actions">
+      <div className="flex flex-wrap gap-2">
         <Button
-          type="button"
-          variant="secondary"
           onClick={() => {
             setNameDraft(artist.name)
             setNameError(null)
@@ -199,8 +227,6 @@ function ArtistDetail({
           Rename
         </Button>
         <Button
-          type="button"
-          variant="secondary"
           onClick={() => {
             setMergeError(null)
             setMergeOpen((previous) => !previous)
@@ -211,8 +237,8 @@ function ArtistDetail({
           Merge
         </Button>
         <Button
-          type="button"
           variant="quiet"
+          className="ml-auto"
           onClick={() => {
             setDeleteError(null)
             setPendingDelete(true)
@@ -225,27 +251,28 @@ function ArtistDetail({
       </div>
 
       {mergeOpen ? (
-        <div className="stack merge-form">
-          <p className="lyrics-note">
+        <div className="flex flex-col gap-2 border border-solid border-rule p-4">
+          <p className="m-0 text-sm text-muted">
             Move every song and album from {artist.name} into another artist. The source entry is
             removed.
           </p>
-          <select
-            className="input"
-            value={mergeTargetId}
-            onChange={(event) => setMergeTargetId(event.target.value)}
-            aria-label="Merge target artist"
-          >
-            <option value="">Merge into…</option>
-            {otherArtists.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <div className="row">
+          <div className="flex flex-wrap gap-2">
+            <Select
+              className="min-w-48 flex-1"
+              selectSize="lg"
+              value={mergeTargetId}
+              onChange={(event) => setMergeTargetId(event.target.value)}
+              aria-label="Merge target artist"
+            >
+              <option value="">Merge into…</option>
+              {otherArtists.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </Select>
             <Button
-              type="button"
+              size="lg"
               variant="primary"
               disabled={!mergeTargetId}
               onClick={() => {
@@ -256,8 +283,8 @@ function ArtistDetail({
               Merge
             </Button>
             <Button
-              type="button"
-              variant="secondary"
+              size="lg"
+              variant="quiet"
               onClick={() => {
                 setMergeOpen(false)
                 setMergeError(null)
@@ -267,12 +294,12 @@ function ArtistDetail({
               Cancel
             </Button>
           </div>
-          {mergeError ? <p className="form-error">{mergeError}</p> : null}
+          {mergeError ? <p className="m-0 text-sm text-danger">{mergeError}</p> : null}
         </div>
       ) : null}
 
-      {deleteError ? <p className="form-error">{deleteError}</p> : null}
-      {albumError ? <p className="form-error">{albumError}</p> : null}
+      {deleteError ? <p className="m-0 text-sm text-danger">{deleteError}</p> : null}
+      {albumError ? <p className="m-0 text-sm text-danger">{albumError}</p> : null}
 
       {artistSongs.length === 0 ? (
         <EmptyState
@@ -280,86 +307,67 @@ function ArtistDetail({
           description="This artist has no songs. Delete it or merge it into another artist."
         />
       ) : (
-        <div className="album-groups">
-          {artistAlbums.map((album) => {
-            const tracks = artistSongs
-              .filter((song) => song.albumId === album.id)
-              .sort((a, b) => a.createdAt - b.createdAt)
-            return (
-              <section className="album-group" key={album.id}>
-                <div className="album-head">
-                  {editingAlbumId === album.id ? (
-                    <div className="row album-rename">
-                      <input
-                        className="input"
-                        value={albumDraft}
-                        onChange={(event) => setAlbumDraft(event.target.value)}
-                        aria-label={`Rename album ${album.title}`}
-                        maxLength={120}
-                      />
-                      <Button type="button" variant="primary" onClick={submitAlbumRename}>
-                        Save
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => {
-                          setEditingAlbumId(null)
-                          setAlbumError(null)
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="album-titleblock">
-                        <span className="album-title">{album.title}</span>
-                        <span className="album-meta">
-                          {tracks.length} {tracks.length === 1 ? 'song' : 'songs'}
-                        </span>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        aria-label={`Rename album ${album.title}`}
-                        onClick={() => {
-                          setEditingAlbumId(album.id)
-                          setAlbumDraft(album.title)
-                          setAlbumError(null)
-                        }}
-                      >
-                        <PencilIcon size={14} aria-hidden="true" />
-                      </Button>
-                    </>
-                  )}
-                </div>
-                {tracks.map((song) => (
-                  <ArtistTrack key={song.id} song={song} onPlay={onPlay} />
-                ))}
-              </section>
-            )
-          })}
+        <div className="flex flex-col gap-6">
+          {artistAlbums.map((album) => (
+            <AlbumTracks
+              key={album.id}
+              title={album.title}
+              tracks={artistSongs
+                .filter((song) => song.albumId === album.id)
+                .sort((a, b) => a.createdAt - b.createdAt)}
+              activeSongId={activeSongId}
+              onPlay={onPlay}
+              heading={
+                editingAlbumId === album.id ? (
+                  <div className="flex w-full gap-2">
+                    <Input
+                      value={albumDraft}
+                      onChange={(event) => setAlbumDraft(event.target.value)}
+                      aria-label={`Rename album ${album.title}`}
+                      maxLength={120}
+                    />
+                    <Button size="lg" onClick={submitAlbumRename}>
+                      Save
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant="quiet"
+                      onClick={() => {
+                        setEditingAlbumId(null)
+                        setAlbumError(null)
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                ) : undefined
+              }
+              action={
+                <Button
+                  variant="subtle"
+                  size="icon"
+                  aria-label={`Rename album ${album.title}`}
+                  title="Rename album"
+                  onClick={() => {
+                    setEditingAlbumId(album.id)
+                    setAlbumDraft(album.title)
+                    setAlbumError(null)
+                  }}
+                >
+                  <PencilIcon size={14} aria-hidden="true" />
+                </Button>
+              }
+            />
+          ))}
 
           {unassigned.length > 0 ? (
-            <section className="album-group">
-              <div className="album-head">
-                <div className="album-titleblock">
-                  <span className="album-title">No album</span>
-                  <span className="album-meta">
-                    {unassigned.length} {unassigned.length === 1 ? 'song' : 'songs'}
-                  </span>
-                </div>
-              </div>
-              {unassigned.map((song) => (
-                <ArtistTrack
-                  key={song.id}
-                  song={song}
-                  caption={song.album || undefined}
-                  onPlay={onPlay}
-                />
-              ))}
-            </section>
+            <AlbumTracks
+              title="No album"
+              tracks={unassigned}
+              activeSongId={activeSongId}
+              showAlbumName
+              onPlay={onPlay}
+            />
           ) : null}
         </div>
       )}
@@ -393,6 +401,7 @@ export function ArtistsScreen({
   albums,
   songs,
   status,
+  activeSongId,
   onRenameArtist,
   onMergeArtists,
   onDeleteArtist,
@@ -412,78 +421,58 @@ export function ArtistsScreen({
     albumCount.set(album.artistId, (albumCount.get(album.artistId) ?? 0) + 1)
   }
 
-  if (status === 'loading') {
+  if (status !== 'ready') {
     return (
-      <div className="artists-screen">
-        <header className="screen-head">
-          <div>
-            <h1>Artists</h1>
-          </div>
-        </header>
-        <p className="lyrics-note">Loading artists…</p>
+      <div>
+        <PageHeader title="Artists" />
+        {status === 'loading' ? (
+          <p className="m-0 text-sm text-muted">Loading artists…</p>
+        ) : (
+          <EmptyState
+            title="Could not open your library"
+            description="Browser storage is unavailable. Reload the page; if it keeps failing, check site settings."
+          />
+        )}
       </div>
     )
   }
 
-  if (status === 'error') {
-    return (
-      <div className="artists-screen">
-        <header className="screen-head">
-          <div>
-            <h1>Artists</h1>
-          </div>
-        </header>
+  const list = (
+    <section className="flex flex-col" aria-label="Artist list">
+      {sortedArtists.length === 0 ? (
         <EmptyState
-          title="Could not open your library"
-          description="Browser storage is unavailable. Reload the page; if it keeps failing, check site settings."
+          title="No artists yet"
+          description="Add or import songs to build the artist catalogue."
         />
-      </div>
-    )
-  }
+      ) : (
+        <ul className="m-0 list-none border-0 border-t border-solid border-rule p-0">
+          {sortedArtists.map((artist) => (
+            <ListItem
+              key={artist.id}
+              title={artist.name}
+              meta={`${countOf(songCount.get(artist.id) ?? 0, 'song')}, ${countOf(albumCount.get(artist.id) ?? 0, 'album')}`}
+              active={selectedArtist?.id === artist.id}
+              onClick={() => setSelectedArtistId(artist.id)}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
 
   return (
-    <div className="artists-screen">
-      <header className="screen-head">
-        <div>
-          <h1>Artists</h1>
-          <p className="screen-sub">
-            {artists.length} {artists.length === 1 ? 'artist' : 'artists'}, {albums.length}{' '}
-            {albums.length === 1 ? 'album' : 'albums'}
-          </p>
-        </div>
-      </header>
+    <div>
+      <PageHeader
+        title="Artists"
+        meta={`${countOf(artists.length, 'artist')}, ${countOf(albums.length, 'album')}`}
+      />
 
-      <div className={`artists-layout${selectedArtist ? ' has-detail' : ''}`}>
-        <section className="stack" aria-label="Artist list">
-          {sortedArtists.length === 0 ? (
-            <EmptyState
-              title="No artists yet"
-              description="Add or import songs to build the artist catalogue."
-            />
-          ) : (
-            <div className="artist-list">
-              {sortedArtists.map((artist) => (
-                <div
-                  className={`artist-card${selectedArtist?.id === artist.id ? ' is-active' : ''}`}
-                  key={artist.id}
-                >
-                  <button
-                    type="button"
-                    className="artist-open"
-                    onClick={() => setSelectedArtistId(artist.id)}
-                  >
-                    <span className="song-title">{artist.name}</span>
-                    <span className="song-sub">
-                      {songCount.get(artist.id) ?? 0} songs · {albumCount.get(artist.id) ?? 0}{' '}
-                      albums
-                    </span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
+      <MasterDetail
+        list={list}
+        placeholder={
+          sortedArtists.length > 0 ? 'Select an artist to manage albums and songs.' : undefined
+        }
+      >
         {selectedArtist ? (
           <ArtistDetail
             key={selectedArtist.id}
@@ -491,6 +480,7 @@ export function ArtistsScreen({
             artists={sortedArtists}
             albums={albums}
             songs={songs}
+            activeSongId={activeSongId}
             onRename={onRenameArtist}
             onMerge={onMergeArtists}
             onDelete={onDeleteArtist}
@@ -499,12 +489,8 @@ export function ArtistsScreen({
             onMerged={setSelectedArtistId}
             onDeleted={() => setSelectedArtistId(null)}
           />
-        ) : sortedArtists.length > 0 ? (
-          <aside className="detail-placeholder">
-            <p>Select an artist to manage albums and songs.</p>
-          </aside>
         ) : null}
-      </div>
+      </MasterDetail>
     </div>
   )
 }

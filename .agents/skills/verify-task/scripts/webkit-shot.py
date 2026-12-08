@@ -101,7 +101,11 @@ def shoot_page(args) -> int:
 
     loop = GLib.MainLoop()
     failed = []
-    view = WebKit.WebView(network_session=WebKit.NetworkSession.new_ephemeral())
+    view = WebKit.WebView(
+        network_session=WebKit.NetworkSession.new_ephemeral(),
+        # Steps click from script, which would otherwise count as autoplay.
+        website_policies=WebKit.WebsitePolicies(autoplay=WebKit.AutoplayPolicy.ALLOW),
+    )
     view.get_user_content_manager().add_style_sheet(
         WebKit.UserStyleSheet.new(
             NO_MOTION,

@@ -4,6 +4,7 @@ import { LyricsDrawer } from '@/components/LyricsDrawer'
 import { Button } from '@/components/legacy-button'
 import { MoonIcon, SunIcon } from '@/components/Icons'
 import {
+  getLyrics,
   getBlob,
   getAllPlaylists,
   getAllSongs,
@@ -622,6 +623,21 @@ export default function App() {
     if (!player.activeSongId) return
     setLyricsOpen((previous) => !previous)
   }
+
+  // Saved lyrics are read when their song becomes the active one.
+  useEffect(() => {
+    const songId = player.activeSongId
+    if (!songId) return
+    getLyrics(songId)
+      .then((saved) => {
+        if (!saved) return
+        // Lyrics fetched or edited in the meantime are newer than the read.
+        setLyricsMap((previous) =>
+          previous[songId] ? previous : { ...previous, [songId]: saved },
+        )
+      })
+      .catch(() => undefined)
+  }, [player.activeSongId])
 
   function applyLyrics(lyrics: Lyrics) {
     setLyricsMap((previous) => ({ ...previous, [lyrics.songId]: lyrics }))

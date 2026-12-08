@@ -28,6 +28,7 @@ import { findAlbumByTitle, findArtistByName, mergeArtists, normalizeName } from 
 import { uid } from '@/lib/id'
 import { ingestAudioFile, ingestYoutubeLink, audioDurationSec } from '@/lib/ingest'
 import {
+  fetchYoutubeLyrics,
   downloadYoutubeAudio,
   downloadYoutubeArtwork,
   fileNameFor,
@@ -81,6 +82,8 @@ function viewFromHash(): View {
 }
 
 const LYRICS_LOOKUP_TIMEOUT_MS = 12_000
+// yt-dlp reads the video page first, which is much slower than LRCLIB.
+const YOUTUBE_LYRICS_TIMEOUT_MS = 60_000
 const MAX_LABEL = 120
 
 function cleanLabel(value: string): string {
@@ -667,19 +670,34 @@ export default function App() {
     putLyrics(lyrics).catch(() => undefined)
   }
 
-  function fetchLyricsFor(song: Song) {
-    setLyricsLookup({ songId: song.id, state: 'loading' })
-    if (lookupTimerRef.current) window.clearTimeout(lookupTimerRef.current)
-    lookupTimerRef.current = window.setTimeout(
-      () => setLyricsLookup({ songId: song.id, state: 'error' }),
-      LYRICS_LOOKUP_TIMEOUT_MS,
-    )
-    fetchLyrics({
+  /** LRCLIB first, then YouTube Music or subtitles for the song's YouTube video. */
+  async function findLyrics(song: Song, onFallback: () => void) {
+    const found = await fetchLyrics({
       trackName: song.title,
       artistName: song.artist || undefined,
       albumName: song.album || undefined,
       durationSec: song.durationSec > 0 ? song.durationSec : undefined,
     })
+    if (found) return { ...found, source: 'lrclib' as const }
+
+    const youtube = song.sources.find((source) => source.type === 'youtube')
+    if (!youtube) return null
+    onFallback()
+    const lyrics = await fetchYoutubeLyrics(youtube.videoId)
+    return lyrics ? { ...lyrics, instrumental: false } : null
+  }
+
+  function fetchLyricsFor(song: Song) {
+    setLyricsLookup({ songId: song.id, state: 'loading' })
+    const startTimeout = (ms: number) => {
+      if (lookupTimerRef.current) window.clearTimeout(lookupTimerRef.current)
+      lookupTimerRef.current = window.setTimeout(
+        () => setLyricsLookup({ songId: song.id, state: 'error' }),
+        ms,
+      )
+    }
+    startTimeout(LYRICS_LOOKUP_TIMEOUT_MS)
+    findLyrics(song, () => startTimeout(YOUTUBE_LYRICS_TIMEOUT_MS))
       .then((result) => {
         if (lookupTimerRef.current) window.clearTimeout(lookupTimerRef.current)
         if (!result) {
@@ -687,14 +705,7 @@ export default function App() {
           return
         }
         setLyricsLookup({ songId: song.id, state: 'idle' })
-        applyLyrics({
-          songId: song.id,
-          text: result.text,
-          synced: result.synced,
-          instrumental: result.instrumental,
-          source: 'lrclib',
-          updatedAt: Date.now(),
-        })
+        applyLyrics({ songId: song.id, ...result, updatedAt: Date.now() })
       })
       .catch(() => {
         if (lookupTimerRef.current) window.clearTimeout(lookupTimerRef.current)

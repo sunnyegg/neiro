@@ -245,3 +245,26 @@ export function fileNameFor(title: string, extension: string): string {
     .slice(0, 80)
   return `${base || 'song'}.${extension}`
 }
+
+export type YoutubeLyrics = {
+  text: string
+  synced: boolean
+  source: 'youtube-music' | 'youtube'
+}
+
+/** YouTube Music lyrics, else the video's subtitles. Null when neither works. */
+export async function fetchYoutubeLyrics(videoId: string): Promise<YoutubeLyrics | null> {
+  try {
+    const response = await fetch(apiUrl(`/api/youtube/lyrics/${encodeURIComponent(videoId)}`))
+    if (!response.ok) return null
+    const body = (await response.json()) as { lyrics?: unknown; synced?: unknown; source?: unknown }
+    if (typeof body.lyrics !== 'string' || !body.lyrics) return null
+    return {
+      text: body.lyrics,
+      synced: body.synced === true,
+      source: body.source === 'youtube-music' ? 'youtube-music' : 'youtube',
+    }
+  } catch {
+    return null
+  }
+}

@@ -54,7 +54,7 @@ export type Playlist = {
   updatedAt: number
 }
 
-export type LyricsSource = 'lrclib' | 'manual' | 'file'
+export type LyricsSource = 'lrclib' | 'youtube-music' | 'youtube' | 'manual' | 'file'
 
 export type Lyrics = {
   songId: string

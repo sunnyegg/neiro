@@ -43,6 +43,7 @@ func NewServer(yt *YTDLP, client *http.Client) *Server {
 	s.mux.HandleFunc("POST /api/audio/import", s.importAudio)
 	s.mux.HandleFunc("GET /api/youtube/audio/{videoId}", s.audio)
 	s.mux.HandleFunc("GET /api/youtube/artwork/{videoId}", s.artwork)
+	s.mux.HandleFunc("GET /api/youtube/lyrics/{videoId}", s.lyrics)
 	s.mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusNotFound, errorBody("Endpoint not found."))
 	})

@@ -12,10 +12,13 @@ is no separate server to start.
 - **UI** (`frontend/`): React 19, Vite 8, TypeScript, Tailwind v4. It is
   built into `frontend/dist` and embedded into the binary.
 - **API** (`internal/api`): `/api/health`, `/api/youtube/resolve`,
-  `/api/audio/import`, `/api/youtube/audio/:id`, `/api/youtube/artwork/:id`.
+  `/api/audio/import`, `/api/youtube/audio/:id`, `/api/youtube/artwork/:id`, `/api/youtube/lyrics/:id`.
   It plugs into the Wails asset server as middleware, so the UI's
   `fetch('/api/...')` calls reach Go in both `wails3 dev` and production
   builds.
+- **Lyrics**: LRCLIB first. If it has nothing and the song has a YouTube
+  source, YouTube Music's lyrics are used (an unofficial API that can break),
+  then the video's uploaded subtitles (never automatic captions).
 - **Data**: the library lives in the webview's IndexedDB (database
   `rak-lagu`) inside the app's own profile and persists across launches.
   Moving it to SQLite and audio files on disk is planned.

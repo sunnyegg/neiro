@@ -2,7 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { LoaderIcon, PencilIcon, TrashIcon, UploadIcon } from '@/components/Icons'
 import { activeLineIndex, parseLrc } from '@/lib/lrc'
-import type { Lyrics } from '@/types'
+import type { Lyrics, LyricsSource } from '@/types'
+
+const SOURCE_LABELS: Record<LyricsSource, string> = {
+  lrclib: 'LRCLIB',
+  'youtube-music': 'YouTube Music',
+  youtube: 'YouTube subtitles',
+  manual: 'Manual edit',
+  file: 'Lyrics file',
+}
 
 export type LyricsLookup = 'idle' | 'loading' | 'notfound' | 'error'
 
@@ -109,12 +117,12 @@ export function LyricsPanel({
       <div className="lyrics stack">
         {lookup === 'loading' ? (
           <p className="lyrics-note row">
-            <LoaderIcon size={14} className="spin" aria-hidden="true" /> Searching LRCLIB…
+            <LoaderIcon size={14} className="spin" aria-hidden="true" /> Searching for lyrics…
           </p>
         ) : lookup === 'notfound' ? (
           <p className="lyrics-note">
-            No lyrics found on LRCLIB. Check the title and artist, then search again or write them
-            manually.
+            No lyrics found on LRCLIB or YouTube. Check the title and artist, then
+            search again or write them manually.
           </p>
         ) : lookup === 'error' ? (
           <p className="lyrics-note">Lyrics lookup failed. Check your connection and try again.</p>
@@ -123,7 +131,7 @@ export function LyricsPanel({
         )}
         <div className="row">
           <Button type="button" variant="secondary" onClick={onFetch}>
-            Search LRCLIB
+            Search lyrics
           </Button>
           <Button type="button" variant="secondary" onClick={startEdit}>
             Write manually
@@ -137,11 +145,7 @@ export function LyricsPanel({
     <div className="lyrics stack">
       <div className="lyrics-meta row">
         <span className="source-badge">
-          {lyrics.source === 'manual'
-            ? 'Manual edit'
-            : lyrics.source === 'file'
-              ? 'Lyrics file'
-              : 'LRCLIB'}
+          {SOURCE_LABELS[lyrics.source]}
         </span>
         {lyrics.synced ? <span className="source-badge source-file">Synced</span> : null}
       </div>

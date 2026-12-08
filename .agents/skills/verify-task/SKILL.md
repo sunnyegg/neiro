@@ -164,7 +164,8 @@ ones). Do not edit or delete it, and do not run destructive flows against it.
 ## 4. Report
 
 Fix what you find that belongs to the task, then rerun the affected checks. List
-problems outside the task and let the user decide.
+problems outside the task and let the user decide. A mistake that no check would
+catch next time goes in `docs/pitfalls.md`.
 
 Reply in the user's language, short, in this shape. The text goes in the reply
 itself, not in a code block, so the images display:

@@ -1,0 +1,73 @@
+# Pitfalls
+
+Mistakes that already happened here, so they do not happen twice. Skim the titles
+before a task and read the entries that touch it.
+
+## Adding one
+
+Add an entry when something cost real time or reached the user, and no test or
+lint rule now catches it. If a rule could catch it, add the rule instead.
+
+Put it at the end of its section, in this shape:
+
+```
+### The trap, in one line
+**What happened:** the symptom someone saw, and why.
+**Instead:** what to do, or how to check.
+```
+
+Remove an entry once it can no longer happen.
+
+## UI and desktop
+
+### WebKitGTK does not draw like Chromium
+**What happened:** a sort `<select>` looked right in the browser and appeared in
+the app window as a grey system button, taller than its neighbours.
+**Instead:** use `components/ui` controls, and screenshot UI changes in WebKitGTK
+with the script in `verify-task`.
+
+### Re-registering Media Session handlers lags the whole machine
+**What happened:** handlers were registered on every render. WebKitGTK re-sent
+MPRIS metadata each time, about 64 signals a second, and GNOME Shell stuttered
+whenever a song played.
+**Instead:** register them once and read changing values through a ref. Count
+signals with the `dbus-monitor` command in `verify-task`.
+
+## Data
+
+### Saved does not mean shown
+**What happened:** lyrics were written to IndexedDB but never read back, so every
+launch started with none. It went unnoticed since the first commit.
+**Instead:** after saving anything, reload and look for it.
+
+### A private WebKit profile cannot store Blobs
+**What happened:** seeding test audio into IndexedDB failed without a visible
+error in the screenshot script's ephemeral profile.
+**Instead:** store an `ArrayBuffer` in test seeds and wrap it in a `Blob` when it
+is played.
+
+## Outside services
+
+### A fake in a test only repeats our own assumption
+**What happened:** album imports saved no album name, because yt-dlp's flat
+playlist entries do not carry one. Tests with made-up responses could not show it.
+**Instead:** make one real call before relying on a response's shape.
+
+### YouTube Music lyrics can break at any time
+**What happened:** nothing yet; it is an unofficial API, and only its Android
+client version returns timestamps.
+**Instead:** keep the LRCLIB and subtitle fallbacks. If lyrics stop being synced,
+raise the client version in `internal/api/ytmusic.go` first.
+
+## Network and dev setup
+
+### Vite on `localhost` listens on IPv6 only
+**What happened:** Wails proxies to `127.0.0.1`, so every request in `make dev`
+was refused.
+**Instead:** keep `server.host: '127.0.0.1'` in `vite.config.ts`.
+
+### Some tools listen on every interface by default
+**What happened:** `gtk4-broadwayd`, used for headless screenshots, opened a port
+to the whole network.
+**Instead:** check with `ss -ltnp` what a new listener binds. Use loopback or a
+Unix socket. Production builds of Neiro open no port at all.

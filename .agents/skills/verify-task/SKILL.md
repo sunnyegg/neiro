@@ -110,6 +110,11 @@ relies on newer CSS.
   http://127.0.0.1:9245/ /tmp/library.png --size 1040x700 --js "<set up the state>"
 ```
 
+It runs headless: no window appears and no desktop session is needed, and its
+pixels matched a windowed run when this was set up. Do not pass `--window`
+unless the user agrees first; every shot opens a window that steals keyboard
+focus from whatever they are doing.
+
 It starts with an empty library. Reach the state you need with `--js`, repeated
 for each step (write test rows to IndexedDB `rak-lagu` and reload, then click
 buttons), or render the
@@ -118,8 +123,8 @@ pass its `file://` path. Open the PNG and compare neighbouring controls: same
 height, border, background and label style.
 
 It cannot show an opened native dropdown, hover states or how scrolling feels;
-list those as not verified. If it cannot run (no display or no WebKitGTK), say
-that the desktop engine was not checked.
+list those as not verified. If it cannot run (no WebKitGTK), say that the
+desktop engine was not checked.
 
 ### Screenshots for the user
 

@@ -3,19 +3,22 @@
 
     webkit-shot.py URL OUT.png [--size 1040x700] [--js 'step' --js 'next step']
 
+Headless by default: it draws on a private gtk4-broadwayd display, so no window
+appears and no desktop session is needed. --window draws on the real display
+instead (hardware accelerated, as the app is); it steals focus from the user.
+
 The profile is ephemeral, so it starts with an empty library and never touches
-the user's data. A window appears for a few seconds. Needs a display,
-python3-gi and WebKitGTK 6.
+the user's data. Needs python3-gi and WebKitGTK 6.
 """
 
 import argparse
+import os
+import shutil
+import subprocess
 import sys
-
-import gi
-
-gi.require_version("Gtk", "4.0")
-gi.require_version("WebKit", "6.0")
-from gi.repository import GLib, Gtk, WebKit  # noqa: E402
+import tempfile
+import time
+from contextlib import contextmanager
 
 # Time for fonts and React updates to finish.
 SETTLE_MS = 1200
@@ -23,6 +26,48 @@ SETTLE_MS = 1200
 # Entrance animations may not advance in a short-lived window, which would
 # capture the page content while it is still transparent.
 NO_MOTION = "*, *::before, *::after { animation: none !important; transition: none !important; }"
+
+
+@contextmanager
+def headless_display():
+    """Run a private Broadway display and point GTK at it."""
+    daemon = shutil.which("gtk4-broadwayd")
+    if not daemon:
+        raise SystemExit("gtk4-broadwayd not found; install it or pass --window")
+    number = 100 + os.getpid() % 900
+    runtime = os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir())
+    socket = os.path.join(runtime, f"broadway{number + 1}.socket")
+    with tempfile.TemporaryDirectory() as tmp:
+        # --unixsocket for the web side too: by default the daemon listens on
+        # every network interface.
+        process = subprocess.Popen(
+            [daemon, "--unixsocket", os.path.join(tmp, "http.sock"), f":{number}"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            for _ in range(100):
+                if os.path.exists(socket):
+                    break
+                if process.poll() is not None:
+                    raise SystemExit("gtk4-broadwayd exited at start")
+                time.sleep(0.05)
+            else:
+                raise SystemExit("gtk4-broadwayd did not start")
+            os.environ.pop("WAYLAND_DISPLAY", None)
+            os.environ.pop("DISPLAY", None)
+            os.environ["GDK_BACKEND"] = "broadway"
+            os.environ["BROADWAY_DISPLAY"] = f":{number}"
+            # Broadway has neither OpenGL nor accessibility; skip both quietly.
+            os.environ["GSK_RENDERER"] = "cairo"
+            os.environ["GDK_DISABLE"] = "gl,vulkan"
+            os.environ["GTK_A11Y"] = "none"
+            yield
+        finally:
+            process.terminate()
+            process.wait(timeout=5)
+            if os.path.exists(socket):
+                os.remove(socket)
 
 
 def main() -> int:
@@ -36,7 +81,22 @@ def main() -> int:
         default=[],
         help="JavaScript to run after the page loads; repeat for further steps",
     )
+    parser.add_argument("--window", action="store_true", help="draw on the real display")
     args = parser.parse_args()
+    if args.window:
+        return shoot_page(args)
+    with headless_display():
+        return shoot_page(args)
+
+
+def shoot_page(args) -> int:
+    # Imported here: GTK reads the display settings when it is first loaded.
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("WebKit", "6.0")
+    from gi.repository import GLib, Gtk, WebKit
+
     width, height = (int(part) for part in args.size.lower().split("x"))
 
     loop = GLib.MainLoop()
@@ -52,7 +112,11 @@ def main() -> int:
         )
     )
     window = Gtk.Window()
+    # No title bar, so --size is the size of the page and of the image.
+    window.set_decorated(False)
     window.set_default_size(width, height)
+    # The headless screen is only 1024x768; without this GTK clamps to it.
+    view.set_size_request(width, height)
     window.set_child(view)
     window.present()
 

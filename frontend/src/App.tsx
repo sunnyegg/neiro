@@ -807,26 +807,35 @@ export default function App() {
 
   // --- Media Session: kontrol dari media key OS dan lock screen (file audio) ---
 
+  // `player` adalah objek baru tiap render (beberapa kali per detik saat lagu
+  // jalan), jadi handler membacanya lewat ref dan didaftarkan sekali saja.
+  // Tiap setActionHandler membuat WebKitGTK mengirim ulang metadata MPRIS ke
+  // desktop; mendaftar ulang tiap render membuat GNOME Shell ngelag.
+  const playerRef = useRef(player)
+  useEffect(() => {
+    playerRef.current = player
+  })
+
   useEffect(() => {
     if (!('mediaSession' in navigator)) return
     const session = navigator.mediaSession
     session.setActionHandler('play', () => {
-      if (!player.playing) player.toggle()
+      if (!playerRef.current.playing) playerRef.current.toggle()
     })
     session.setActionHandler('pause', () => {
-      if (player.playing) player.toggle()
+      if (playerRef.current.playing) playerRef.current.toggle()
     })
     session.setActionHandler('previoustrack', () => advanceRef.current(-1))
     session.setActionHandler('nexttrack', () => advanceRef.current(1))
-    session.setActionHandler('seekbackward', () => player.seekTo(player.timeMs / 1000 - 10))
-    session.setActionHandler('seekforward', () => player.seekTo(player.timeMs / 1000 + 10))
+    session.setActionHandler('seekbackward', () => playerRef.current.seekTo(playerRef.current.timeMs / 1000 - 10))
+    session.setActionHandler('seekforward', () => playerRef.current.seekTo(playerRef.current.timeMs / 1000 + 10))
     session.setActionHandler('stop', () => {
-      player.stop()
+      playerRef.current.stop()
       setLyricsOpen(false)
     })
     try {
       session.setActionHandler('seekto', (details) => {
-        if (details.seekTime !== undefined) player.seekTo(details.seekTime)
+        if (details.seekTime !== undefined) playerRef.current.seekTo(details.seekTime)
       })
     } catch {
       // seekto tidak didukung semua browser; abaikan.
@@ -849,7 +858,7 @@ export default function App() {
         // Sudah dibersihkan sendiri saat halaman ditutup.
       }
     }
-  }, [player])
+  }, [])
 
   useEffect(() => {
     if (!('mediaSession' in navigator)) return

@@ -431,22 +431,6 @@ textarea.input {
   border-color: var(--accent-strong);
 }
 
-.field {
-  display: grid;
-  gap: var(--space-1);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.meta-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-}
-
 .form-error {
   margin: 0;
   color: var(--danger);
@@ -472,52 +456,6 @@ textarea.input {
   bottom: 8px;
   width: 2px;
   background: var(--accent-strong);
-}
-
-.import-check input,
-.check-row input {
-  appearance: none;
-  -webkit-appearance: none;
-  display: grid;
-  place-content: center;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  border: 1px solid var(--rule-strong);
-  background: transparent;
-  cursor: pointer;
-}
-
-.import-check input::before,
-.check-row input::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  transform: scale(0);
-  background: var(--ground);
-  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-}
-
-.import-check input:checked,
-.check-row input:checked {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-}
-
-.import-check input:checked::before,
-.check-row input:checked::before {
-  transform: scale(1);
-}
-
-.import-check input:hover,
-.check-row input:hover {
-  border-color: var(--ink);
-}
-
-.import-check input:focus-visible,
-.check-row input:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 2px;
 }
 
 .song-main {
@@ -606,10 +544,6 @@ textarea.input {
   border-color: color-mix(in srgb, var(--accent-strong) 55%, transparent);
 }
 
-.source-youtube {
-  color: var(--muted);
-}
-
 /* --- Inspector --- */
 
 .detail {
@@ -620,35 +554,6 @@ textarea.input {
   gap: var(--space-5);
   border-left: 1px solid var(--rule);
   padding-left: var(--space-5);
-}
-
-.confirm-dialog.song-dialog {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  width: min(520px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-}
-
-.song-dialog-head {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.song-art {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-}
-
-.song-art-empty {
-  border-style: dashed;
 }
 
 .detail-title {
@@ -678,35 +583,6 @@ textarea.input {
 
 .detail-actions .playlist-delete {
   margin-left: auto;
-}
-
-.detail-sources {
-  display: grid;
-  border-top: 1px solid var(--rule);
-}
-
-.source-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.attach-source {
-  display: grid;
-  gap: var(--space-3);
-  border-top: 1px solid var(--rule);
-  padding-top: var(--space-4);
-}
-
-.detail-meta {
-  display: grid;
-  gap: var(--space-3);
-  border-top: 1px solid var(--rule);
-  padding-top: var(--space-4);
 }
 
 .detail-placeholder {
@@ -1126,197 +1002,6 @@ textarea.input {
 
 /* --- Import --- */
 
-.confirm-dialog.import-dialog {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-}
-
-/* The dialog itself takes focus on open; its controls still show their own ring. */
-.confirm-dialog.import-dialog:focus-visible {
-  outline: none;
-}
-
-.import-dialog .confirm-description {
-  margin-bottom: 0;
-}
-
-.import-list {
-  border-block: 1px solid var(--rule-strong);
-}
-
-.import-list ul {
-  max-height: min(416px, 42vh);
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.import-list li + li {
-  border-top: 1px solid var(--rule);
-}
-
-.import-row {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 8px var(--space-3) 8px 0;
-  cursor: pointer;
-}
-
-.import-row:hover {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-}
-
-.import-all {
-  border-bottom: 1px solid var(--rule-strong);
-  font-size: 13px;
-}
-
-.import-song {
-  display: grid;
-  min-width: 0;
-}
-
-.import-title,
-.import-detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.import-detail {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.import-time {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-
-.import-row.is-blocked {
-  cursor: default;
-}
-
-.import-row.is-blocked .import-title {
-  color: var(--muted);
-}
-
-.import-row.is-blocked .import-detail {
-  white-space: normal;
-}
-
-.import-check input:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.import-check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-}
-
-.check-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.import-progress {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: start;
-}
-
-.import-progress .lyrics-note {
-  overflow-wrap: anywhere;
-}
-
-.import-progress-track {
-  width: 100%;
-  height: 4px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.import-progress-fill {
-  height: 100%;
-  background: var(--accent-strong);
-  transition: width 0.2s ease;
-}
-
-.import-failures {
-  display: grid;
-  gap: var(--space-2);
-  padding: 14px 16px;
-  border: 1px solid var(--rule);
-  border-left: 3px solid var(--danger);
-  background: var(--surface-2);
-}
-
-.main > .import-failures {
-  margin-bottom: 22px;
-}
-
-.import-failures-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.import-failures ul {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.import-failures li {
-  display: grid;
-  gap: 2px;
-  overflow-wrap: anywhere;
-}
-
-.import-failure-title {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.import-failures small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.import-failures a {
-  justify-self: start;
-  font-size: 12px;
-  color: var(--accent-strong);
-}
-
-.apikey-form {
-  display: grid;
-  gap: var(--space-3);
-}
-
 /* --- Player deck --- */
 
 .player-bar {
@@ -1519,51 +1204,6 @@ textarea.input {
 
 /* --- Dialog --- */
 
-.confirm-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: var(--scrim);
-}
-
-.confirm-dialog {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  z-index: 51;
-  width: min(440px, calc(100vw - 32px));
-  transform: translate(-50%, -50%);
-  border: 1px solid var(--rule-strong);
-  background: var(--surface);
-  padding: var(--space-5);
-}
-
-.edit-dialog {
-  width: min(520px, calc(100vw - 32px));
-}
-
-.edit-form {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.confirm-title {
-  margin: 0 0 8px;
-  font-size: 20px;
-}
-
-.confirm-description {
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
 /* --- Empty --- */
 
 .empty {
@@ -1596,15 +1236,6 @@ textarea.input {
 /* --- Utility --- */
 
 .spin {
-  animation: spin 0.8s linear infinite;
-}
-
-.spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-top-color: transparent;
-  border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
@@ -1833,10 +1464,6 @@ textarea.input {
 
   .song-duration {
     min-width: 44px;
-  }
-
-  .meta-grid {
-    grid-template-columns: 1fr;
   }
 
   .entry-row {

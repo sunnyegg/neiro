@@ -371,6 +371,7 @@ function ArtistDetail({
           mergeTarget?.name ?? 'the target artist'
         }. ${artist.name} will be deleted.`}
         confirmLabel="Merge"
+        tone="primary"
         onCancel={() => setPendingMerge(false)}
         onConfirm={submitMerge}
       />

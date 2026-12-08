@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/ui/dialog'
+import { Field } from '@/components/ui/field'
 import { FileButton } from '@/components/ui/file-button'
 import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/ui/page-header'
@@ -138,6 +139,14 @@ export default function Gallery() {
         </Row>
       </Section>
 
+      <Section title="Field">
+        <div className="max-w-xs">
+          <Field label="Title">
+            <Input defaultValue="Never Gonna Give You Up" />
+          </Field>
+        </div>
+      </Section>
+
       <Section title="Dialog">
         <Row>
           <Button onClick={() => setOpen(true)}>Open dialog</Button>
@@ -150,7 +159,7 @@ export default function Gallery() {
             footer={
               <>
                 <Button onClick={() => setOpen(false)}>Cancel</Button>
-                <Button variant="primary" onClick={() => setOpen(false)}>
+                <Button variant="danger" onClick={() => setOpen(false)}>
                   Delete
                 </Button>
               </>

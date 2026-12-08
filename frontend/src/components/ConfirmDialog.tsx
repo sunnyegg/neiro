@@ -1,11 +1,14 @@
-import * as Dialog from '@radix-ui/react-dialog'
-import { Button } from '@/components/legacy-button'
+import { LoaderIcon } from '@/components/Icons'
+import { Button } from '@/components/ui/button'
+import { Dialog } from '@/components/ui/dialog'
 
 type ConfirmDialogProps = {
   open: boolean
   title: string
   description: string
   confirmLabel?: string
+  /** Most confirmations here delete something. */
+  tone?: 'danger' | 'primary'
   busy?: boolean
   onCancel: () => void
   onConfirm: () => void
@@ -16,41 +19,28 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = 'Continue',
+  tone = 'danger',
   busy = false,
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
+  if (!open) return null
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onCancel()
-      }}
-    >
-      <Dialog.Portal>
-        <Dialog.Overlay className="confirm-overlay" />
-        <Dialog.Content className="confirm-dialog" aria-describedby="confirm-dialog-description">
-          <Dialog.Title className="confirm-title">{title}</Dialog.Title>
-          <Dialog.Description className="confirm-description" id="confirm-dialog-description">
-            {description}
-          </Dialog.Description>
-          <div className="confirm-actions">
-            <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              onClick={onConfirm}
-              disabled={busy}
-              aria-busy={busy}
-            >
-              {busy ? 'Working…' : confirmLabel}
-              {busy ? <span className="spinner" aria-hidden="true" /> : null}
-            </Button>
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <Dialog
+      title={title}
+      description={description}
+      onClose={onCancel}
+      footer={
+        <>
+          <Button onClick={onCancel} disabled={busy}>
+            Cancel
+          </Button>
+          <Button variant={tone} onClick={onConfirm} disabled={busy} aria-busy={busy}>
+            {busy ? <LoaderIcon size={14} className="animate-spin" aria-hidden="true" /> : null}
+            {busy ? 'Working…' : confirmLabel}
+          </Button>
+        </>
+      }
+    />
   )
 }

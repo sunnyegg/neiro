@@ -24,7 +24,7 @@ export function FileButton({
     <Button asChild size={size}>
       <label title={label} className="relative overflow-hidden">
         {children}
-        <span className="sr-only">{label}</span>
+        {typeof children === 'string' ? null : <span className="sr-only">{label}</span>}
         <input
           type="file"
           accept={accept}

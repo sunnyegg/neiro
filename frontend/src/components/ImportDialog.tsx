@@ -1,9 +1,11 @@
-import * as Dialog from '@radix-ui/react-dialog'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/legacy-button'
 import { ImportFailureNotice } from '@/components/ImportFailureNotice'
 import { ImportPreviewTable } from '@/components/ImportPreviewTable'
 import { LoaderIcon } from '@/components/Icons'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { classifyRow, existingKeys, type ImportPreviewRow } from '@/lib/importModel'
 import { audioDurationSec } from '@/lib/ingest'
 import { albumTitleFromPlaylist } from '@/lib/albums'
@@ -245,118 +247,95 @@ export function ImportDialog({
         : `Add ${countLabel}`
 
   return (
-    <Dialog.Root
-      open
-      onOpenChange={(next) => {
-        if (!next && !busy) onClose()
+    <Dialog
+      title={albumTitle ? 'Add album' : isPlaylist ? 'Import playlist' : 'Add song'}
+      description={
+        albumTitle
+          ? `${albumTitle}. Choose which songs to add to your library.`
+          : isPlaylist
+            ? 'Choose which songs to add. They are also saved as a new playlist.'
+            : 'Check the song before adding it to your library.'
+      }
+      size="lg"
+      // Escape and outside clicks must not drop a download in progress.
+      onClose={() => {
+        if (!busy) onClose()
       }}
+      // Otherwise the playlist name opens focused with its text selected.
+      onOpenAutoFocus={(event) => {
+        event.preventDefault()
+        ;(event.currentTarget as HTMLElement).focus()
+      }}
+      footer={
+        <>
+          <Button onClick={download ? cancelDownload : onClose} disabled={saving}>
+            {download ? 'Stop download' : 'Cancel'}
+          </Button>
+          <Button variant="primary" disabled={!canCommit || busy} onClick={() => void commitImport()}>
+            {busy ? <LoaderIcon size={14} className="animate-spin" aria-hidden="true" /> : null}
+            {actionLabel}
+          </Button>
+        </>
+      }
     >
-      <Dialog.Portal>
-        <Dialog.Overlay className="confirm-overlay" />
-        <Dialog.Content
-          className="confirm-dialog import-dialog"
-          // Otherwise the playlist name opens focused with its text selected.
-          onOpenAutoFocus={(event) => {
-            event.preventDefault()
-            ;(event.currentTarget as HTMLElement).focus()
-          }}
-        >
-          <div>
-            <Dialog.Title className="confirm-title">
-              {albumTitle ? 'Add album' : isPlaylist ? 'Import playlist' : 'Add song'}
-            </Dialog.Title>
-            <Dialog.Description className="confirm-description">
-              {albumTitle
-                ? `${albumTitle}. Choose which songs to add to your library.`
-                : isPlaylist
-                  ? 'Choose which songs to add. They are also saved as a new playlist.'
-                  : 'Check the song before adding it to your library.'}
-            </Dialog.Description>
+      {isPlaylist ? (
+        <Input
+          className="shrink-0"
+          value={playlistName}
+          onChange={(event) => setPlaylistName(event.target.value)}
+          placeholder="Imported playlist name"
+          aria-label="Imported playlist name"
+          maxLength={80}
+          disabled={busy}
+        />
+      ) : null}
+
+      <ImportPreviewTable
+        rows={rows}
+        selected={selected}
+        disabled={busy}
+        onToggle={(index) =>
+          setSelected((previous) =>
+            previous.map((value, position) => (position === index ? !value : value)),
+          )
+        }
+        onToggleAll={(next) => setSelected(rows.map((row) => next && row.status === 'recognized'))}
+      />
+      {target.truncated ? (
+        <p className="m-0 text-sm text-muted">This playlist was shortened to the import limit.</p>
+      ) : null}
+
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
+        <Checkbox
+          checked={keepAudio}
+          onChange={(event) => changeKeepAudio(event.target.checked)}
+          disabled={busy}
+        />
+        Download audio to this device. If off, songs stay linked to YouTube only.
+      </label>
+
+      {downloadError ? <p className="m-0 text-sm text-danger">{downloadError}</p> : null}
+      <ImportFailureNotice failures={failures} />
+
+      {download ? (
+        <div className="flex shrink-0 flex-col gap-2" role="status" aria-live="polite">
+          <p className="m-0 text-sm text-muted">
+            Downloading {download.done + 1}/{download.total}: {download.title}
+            {download.totalBytes > 0
+              ? ` (${Math.round((download.bytes / download.totalBytes) * 100)}%)`
+              : '…'}
+          </p>
+          <div
+            className="h-1 bg-surface-2"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPercent}
+          >
+            <div className="h-full bg-accent-strong" style={{ width: `${progressPercent}%` }} />
           </div>
-
-          {isPlaylist ? (
-            <input
-              className="input"
-              value={playlistName}
-              onChange={(event) => setPlaylistName(event.target.value)}
-              placeholder="Imported playlist name"
-              aria-label="Imported playlist name"
-              maxLength={80}
-              disabled={busy}
-            />
-          ) : null}
-
-          <ImportPreviewTable
-            rows={rows}
-            selected={selected}
-            disabled={busy}
-            onToggle={(index) =>
-              setSelected((previous) =>
-                previous.map((value, position) => (position === index ? !value : value)),
-              )
-            }
-            onToggleAll={(next) =>
-              setSelected(rows.map((row) => next && row.status === 'recognized'))
-            }
-          />
-          {target.truncated ? (
-            <p className="lyrics-note">This playlist was shortened to the import limit.</p>
-          ) : null}
-
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={keepAudio}
-              onChange={(event) => changeKeepAudio(event.target.checked)}
-              disabled={busy}
-            />
-            Download audio to this device. If off, songs stay linked to YouTube only.
-          </label>
-
-          {downloadError ? <p className="form-error">{downloadError}</p> : null}
-          <ImportFailureNotice failures={failures} />
-
-          {download ? (
-            <div className="import-progress" role="status" aria-live="polite">
-              <p className="lyrics-note">
-                Downloading {download.done + 1}/{download.total}: {download.title}
-                {download.totalBytes > 0
-                  ? ` (${Math.round((download.bytes / download.totalBytes) * 100)}%)`
-                  : '…'}
-              </p>
-              <div
-                className="import-progress-track"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progressPercent}
-              >
-                <div className="import-progress-fill" style={{ width: `${progressPercent}%` }} />
-              </div>
-            </div>
-          ) : null}
-
-          <div className="confirm-actions">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={download ? cancelDownload : onClose}
-              disabled={saving}
-            >
-              {download ? 'Stop download' : 'Cancel'}
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              disabled={!canCommit || busy}
-              onClick={() => void commitImport()}
-            >
-              {busy ? <LoaderIcon size={14} className="spin" aria-hidden="true" /> : null}
-              {actionLabel}
-            </Button>
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </div>
+      ) : null}
+    </Dialog>
   )
 }

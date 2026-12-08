@@ -1,4 +1,4 @@
-import { Button } from '@/components/legacy-button'
+import { Button } from '@/components/ui/button'
 import type { TrackFailure } from '@/lib/ytdlp'
 
 type ImportFailureNoticeProps = {
@@ -12,28 +12,33 @@ export function ImportFailureNotice({ failures, onDismiss }: ImportFailureNotice
 
   return (
     <section
-      className="import-failures"
+      className="mb-4 flex shrink-0 flex-col gap-3 border-0 border-l-2 border-solid border-danger bg-surface-2 p-4"
       role="status"
       aria-live="polite"
       aria-label="Songs that failed to import"
     >
-      <div className="import-failures-head">
-        <p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="m-0 text-sm font-semibold">
           {failures.length} {failures.length === 1 ? 'song was' : 'songs were'} not imported.
         </p>
         {onDismiss ? (
-          <Button type="button" variant="text" onClick={onDismiss}>
+          <Button variant="quiet" onClick={onDismiss}>
             Dismiss
           </Button>
         ) : null}
       </div>
-      <ul>
+      <ul className="m-0 flex max-h-40 list-none flex-col gap-3 overflow-y-auto p-0">
         {failures.map((failure) => (
-          <li key={failure.videoId || failure.title}>
-            <span className="import-failure-title">{failure.title}</span>
-            <small>{failure.reason}</small>
+          <li className="flex flex-col text-sm" key={failure.videoId || failure.title}>
+            <span className="font-semibold">{failure.title}</span>
+            <span className="text-muted">{failure.reason}</span>
             {failure.url ? (
-              <a href={failure.url} target="_blank" rel="noreferrer noopener">
+              <a
+                className="self-start text-accent-strong"
+                href={failure.url}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
                 Open on YouTube
               </a>
             ) : null}

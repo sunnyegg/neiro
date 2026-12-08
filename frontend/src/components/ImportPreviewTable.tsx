@@ -1,58 +1,76 @@
+import { formatTime } from '@/lib/format'
 import type { ImportPreviewRow } from '@/lib/importModel'
-
-const STATUS_LABEL: Record<ImportPreviewRow['status'], string> = {
-  recognized: 'Ready',
-  duplicate: 'Duplicate',
-  invalid: 'Invalid',
-  unavailable: 'Unavailable',
-  tooLong: 'Too long',
-}
 
 type ImportPreviewTableProps = {
   rows: ImportPreviewRow[]
   selected: boolean[]
+  disabled?: boolean
   onToggle: (index: number) => void
+  onToggleAll: (checked: boolean) => void
 }
 
-export function ImportPreviewTable({ rows, selected, onToggle }: ImportPreviewTableProps) {
+export function ImportPreviewTable({
+  rows,
+  selected,
+  disabled = false,
+  onToggle,
+  onToggleAll,
+}: ImportPreviewTableProps) {
+  const ready = rows.filter((row) => row.status === 'recognized').length
+  const selectedCount = selected.filter(Boolean).length
+  const allSelected = ready > 0 && selectedCount === ready
+
   return (
-    <div className="import-table" role="table" aria-label="Import preview">
-      <div className="import-row import-head" role="row">
-        <span role="columnheader">
-          <span className="sr-only">Select</span>
-        </span>
-        <span role="columnheader">Title</span>
-        <span role="columnheader">Artist</span>
-        <span role="columnheader">Status</span>
-      </div>
-      {rows.map((row, index) => (
-        <div
-          className={`import-row import-${row.status}`}
-          role="row"
-          key={`${row.row.title}-${index}`}
-        >
-          <span role="cell">
-            {row.status === 'recognized' ? (
-              <label className="import-check">
-                <input
-                  type="checkbox"
-                  checked={selected[index]}
-                  onChange={() => onToggle(index)}
-                  aria-label={`Import ${row.row.title || 'row'}`}
-                />
+    <div className="import-list">
+      {ready > 1 ? (
+        <label className="import-row import-all">
+          <span className="import-check">
+            <input
+              type="checkbox"
+              checked={allSelected}
+              onChange={() => onToggleAll(!allSelected)}
+              disabled={disabled}
+            />
+          </span>
+          <span>Select all</span>
+          <span className="import-time">
+            {selectedCount} of {rows.length}
+          </span>
+        </label>
+      ) : null}
+      <ul aria-label="Songs to import">
+        {rows.map((row, index) => {
+          const isReady = row.status === 'recognized'
+          const title = row.row.title || '(no title)'
+          // A song that cannot be added says why where its artist would be.
+          const detail = isReady ? row.row.artist || 'Unknown artist' : row.reason
+          return (
+            <li key={`${row.row.url}-${index}`}>
+              <label className={`import-row${isReady ? '' : ' is-blocked'}`}>
+                <span className="import-check">
+                  <input
+                    type="checkbox"
+                    checked={selected[index]}
+                    onChange={() => onToggle(index)}
+                    disabled={disabled || !isReady}
+                  />
+                </span>
+                <span className="import-song">
+                  <span className="import-title" title={title}>
+                    {title}
+                  </span>
+                  <span className="import-detail" title={detail}>
+                    {detail}
+                  </span>
+                </span>
+                <span className="import-time">
+                  {row.row.durationSec ? formatTime(row.row.durationSec) : ''}
+                </span>
               </label>
-            ) : null}
-          </span>
-          <span role="cell" className="import-title">
-            {row.row.title || <em>(no title)</em>}
-            <small>{row.reason}</small>
-          </span>
-          <span role="cell">{row.row.artist || '—'}</span>
-          <span role="cell">
-            <span className={`source-badge import-${row.status}`}>{STATUS_LABEL[row.status]}</span>
-          </span>
-        </div>
-      ))}
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

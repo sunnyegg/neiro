@@ -3,11 +3,14 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { EditMetadataDialog } from '@/components/EditMetadataDialog'
 import { EmptyState } from '@/components/EmptyState'
+import { ImportDialog, type ImportCommit } from '@/components/ImportDialog'
 import { LoaderIcon, SearchIcon, TrashIcon, UploadIcon } from '@/components/Icons'
 import { SongRow } from '@/components/SongRow'
 import { useBlobUrl } from '@/lib/blobUrl'
 import { thumbnailUrlFor } from '@/lib/ingest'
 import { matchesQuery, matchesSourceFilter, preferredSourceIndex } from '@/lib/song'
+import { importTargetUrl } from '@/lib/youtube'
+import { resolveYoutube, type YtdlpResolveResult, type TrackFailure } from '@/lib/ytdlp'
 import type { Album, Artist, LoadStatus, Song } from '@/types'
 
 type LibraryScreenProps = {
@@ -16,7 +19,8 @@ type LibraryScreenProps = {
   albums: Album[]
   status: LoadStatus
   selectedSong: Song | null
-  onAddYoutube: (url: string) => Promise<string | null>
+  onCommitImport: (commit: ImportCommit) => Promise<void>
+  onImportFailures: (failures: TrackFailure[]) => void
   onAddFiles: (files: File[]) => Promise<string[]>
   onAttachYoutube: (song: Song, url: string) => Promise<string | null>
   onAttachFile: (song: Song, file: File) => Promise<string | null>
@@ -233,6 +237,8 @@ export function LibraryScreen(props: LibraryScreenProps) {
   const [filter, setFilter] = useState<'all' | 'youtube' | 'file'>('all')
   const [link, setLink] = useState('')
   const [adding, setAdding] = useState(false)
+  const [resolving, setResolving] = useState(false)
+  const [pendingImport, setPendingImport] = useState<YtdlpResolveResult | null>(null)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [fileErrors, setFileErrors] = useState<string[]>([])
   const visible = songs.filter(
@@ -243,15 +249,20 @@ export function LibraryScreen(props: LibraryScreenProps) {
   const [pendingBulkDelete, setPendingBulkDelete] = useState(false)
   const selectedSongs = visible.filter((song) => selectedIds.has(song.id))
 
-  async function addLink() {
-    setAdding(true)
+  async function readLink() {
+    setResolving(true)
     setLinkError(null)
-    const error = await props.onAddYoutube(link)
-    setAdding(false)
-    if (error) {
-      setLinkError(error)
-      return
+    try {
+      setPendingImport(await resolveYoutube(importTargetUrl(link)))
+    } catch (cause) {
+      setLinkError(cause instanceof Error ? cause.message : 'Could not read the link.')
+    } finally {
+      setResolving(false)
     }
+  }
+
+  async function commitImport(commit: ImportCommit) {
+    await props.onCommitImport(commit)
     setLink('')
   }
 
@@ -348,20 +359,20 @@ export function LibraryScreen(props: LibraryScreenProps) {
                 className="input"
                 value={link}
                 onChange={(event) => setLink(event.target.value)}
-                placeholder="Paste a YouTube or YouTube Music link"
+                placeholder="Paste a YouTube song or playlist link"
                 aria-label="YouTube link"
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' && link.trim() && !adding) void addLink()
+                  if (event.key === 'Enter' && link.trim() && !resolving) void readLink()
                 }}
               />
               <Button
                 type="button"
                 variant="primary"
                 className="intake-add-button"
-                onClick={() => void addLink()}
-                disabled={!link.trim() || adding}
+                onClick={() => void readLink()}
+                disabled={!link.trim() || resolving}
               >
-                {adding ? <LoaderIcon size={14} className="spin" aria-hidden="true" /> : null} Add
+                {resolving ? <LoaderIcon size={14} className="spin" aria-hidden="true" /> : null} Add
               </Button>
               <label
                 className="secondary-button icon-button file-button intake-upload-button"
@@ -380,9 +391,9 @@ export function LibraryScreen(props: LibraryScreenProps) {
                 />
               </label>
             </div>
-            {adding ? (
+            {resolving || adding ? (
               <p className="lyrics-note" role="status">
-                Mengimpor audio…
+                {resolving ? 'Reading the link…' : 'Adding audio…'}
               </p>
             ) : null}
             {linkError ? <p className="form-error">{linkError}</p> : null}
@@ -513,6 +524,16 @@ export function LibraryScreen(props: LibraryScreenProps) {
           </aside>
         ) : null}
       </div>
+
+      {pendingImport ? (
+        <ImportDialog
+          target={pendingImport}
+          existingSongs={songs}
+          onClose={() => setPendingImport(null)}
+          onCommit={commitImport}
+          onFailures={props.onImportFailures}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={pendingBulkDelete}

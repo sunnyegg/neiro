@@ -26,14 +26,8 @@ import {
 } from '@/lib/db'
 import { findAlbumByTitle, findArtistByName, mergeArtists, normalizeName } from '@/lib/catalog'
 import { uid } from '@/lib/id'
-import { ingestAudioFile, ingestYoutubeLink, audioDurationSec } from '@/lib/ingest'
-import {
-  fetchYoutubeLyrics,
-  downloadYoutubeAudio,
-  downloadYoutubeArtwork,
-  fileNameFor,
-  type TrackFailure,
-} from '@/lib/ytdlp'
+import { ingestAudioFile } from '@/lib/ingest'
+import { fetchYoutubeLyrics, type TrackFailure } from '@/lib/ytdlp'
 import { parseVideoId } from '@/lib/youtube'
 import { useBlobUrl } from '@/lib/blobUrl'
 import type { LyricsLookup } from '@/components/LyricsPanel'
@@ -43,11 +37,10 @@ import { existingKeys, fileKey, youtubeKey } from '@/lib/importModel'
 import { thumbnailUrlFor } from '@/lib/ingest'
 import { appendEntry, moveEntry, removeEntry } from '@/lib/playlistOps'
 import { nextQueueIndex } from '@/lib/queueOps'
-import { parsePlaylistId } from '@/lib/youtubePlaylist'
 import { usePlayer } from '@/lib/player'
 import { findSong } from '@/lib/song'
 import { loadJSON, loadText, saveJSON, saveText } from '@/lib/storage'
-import { ImportScreen, type ImportCommit } from '@/screens/ImportScreen'
+import type { ImportCommit } from '@/components/ImportDialog'
 import { ImportFailureNotice } from '@/components/ImportFailureNotice'
 import { ArtistsScreen } from '@/screens/ArtistsScreen'
 import { LibraryScreen } from '@/screens/LibraryScreen'
@@ -65,19 +58,17 @@ import type {
   Album,
 } from '@/types'
 
-type View = 'library' | 'playlist' | 'import' | 'artists'
+type View = 'library' | 'playlist' | 'artists'
 
 const NAV: { view: View; label: string; no: string }[] = [
   { view: 'library', label: 'Library', no: '01' },
   { view: 'playlist', label: 'Playlists', no: '02' },
   { view: 'artists', label: 'Artists', no: '03' },
-  { view: 'import', label: 'Import', no: '04' },
 ]
 
 function viewFromHash(): View {
   if (window.location.hash === '#/playlist') return 'playlist'
   if (window.location.hash === '#/artists') return 'artists'
-  if (window.location.hash === '#/impor') return 'import'
   return 'library'
 }
 
@@ -220,13 +211,7 @@ export default function App() {
 
   function go(next: View) {
     window.location.hash =
-      next === 'library'
-        ? '#/'
-        : next === 'playlist'
-          ? '#/playlist'
-          : next === 'artists'
-            ? '#/artists'
-            : '#/impor'
+      next === 'library' ? '#/' : next === 'playlist' ? '#/playlist' : '#/artists'
     setView(next)
   }
 
@@ -273,57 +258,6 @@ export default function App() {
       album: album ? album.title : cleanLabel(albumTitle),
     }
   }
-
-  const onAddYoutube = useCallback(async (url: string): Promise<string | null> => {
-    const result = await ingestYoutubeLink(url)
-    if (!result.ok) {
-      if (parsePlaylistId(url) && !('error' in parsePlaylistId(url))) {
-        return 'That link is a playlist, not a single track. Import it from the Import tab.'
-      }
-      return result.error
-    }
-    const { song } = result.draft
-    const videoId = song.sources[0]?.type === 'youtube' ? song.sources[0].videoId : null
-    if (videoId && existingKeys(songsRef.current).has(youtubeKey(videoId))) {
-      return 'That video is already in your library.'
-    }
-    const meta = linkMetadata(song.artist, song.album)
-    song.artist = meta.artist
-    song.album = meta.album
-    song.artistId = meta.artistId
-    song.albumId = meta.albumId
-    if (videoId) {
-      try {
-        const [audio, artwork] = await Promise.all([
-          downloadYoutubeAudio(videoId, { title: song.title }),
-          downloadYoutubeArtwork(videoId),
-        ])
-        const blobKey = uid()
-        await putBlob(blobKey, audio.blob)
-        song.sources = [
-          {
-            type: 'file',
-            fileName: fileNameFor(song.title, audio.extension),
-            sizeBytes: audio.blob.size,
-            blobKey,
-          },
-          ...song.sources,
-        ]
-        const durationSec = await audioDurationSec(audio.blob)
-        if (durationSec > 0) song.durationSec = durationSec
-        if (artwork) {
-          const artworkKey = uid()
-          await putBlob(artworkKey, artwork)
-          song.artworkKey = artworkKey
-        }
-      } catch (cause) {
-        return cause instanceof Error ? cause.message : 'Audio could not be imported. Try again.'
-      }
-    }
-    setSongs((previous) => [song, ...previous.filter((item) => item.id !== song.id)])
-    putSong(song).catch(() => undefined)
-    return null
-  }, [])
 
   const onAddFiles = useCallback(async (files: File[]): Promise<string[]> => {
     const errors: string[] = []
@@ -643,6 +577,7 @@ export default function App() {
       putSong(song).catch(() => undefined)
       entryIds.push(song.id)
     }
+    if (commit.name === null) return
     const playlist: Playlist = {
       id: uid(),
       name: commit.name,
@@ -983,7 +918,7 @@ export default function App() {
       </aside>
 
       <main className="main">
-        {importFailures.length > 0 && view !== 'import' ? (
+        {importFailures.length > 0 ? (
           <ImportFailureNotice failures={importFailures} onDismiss={() => setImportFailures([])} />
         ) : null}
         {view === 'library' ? (
@@ -993,7 +928,8 @@ export default function App() {
             albums={albums}
             status={status}
             selectedSong={selectedSong}
-            onAddYoutube={onAddYoutube}
+            onCommitImport={onCommitImport}
+            onImportFailures={setImportFailures}
             onAddFiles={onAddFiles}
             onAttachYoutube={onAttachYoutube}
             onAttachFile={onAttachFile}
@@ -1045,7 +981,7 @@ export default function App() {
             }}
             onPlayQueue={startQueue}
           />
-        ) : view === 'artists' ? (
+        ) : (
           <ArtistsScreen
             artists={artists}
             albums={albums}
@@ -1059,12 +995,6 @@ export default function App() {
               setQueue({ songIds: [song.id], index: 0 })
               playSource(song, sourceIndex)
             }}
-          />
-        ) : (
-          <ImportScreen
-            existingSongs={songs}
-            onCommit={onCommitImport}
-            onFailures={setImportFailures}
           />
         )}
       </main>

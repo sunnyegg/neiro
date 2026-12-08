@@ -1,6 +1,13 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { embedUrl, oembedUrl, parseVideoId, watchUrl, ytMusicUrl } from '../src/lib/youtube'
+import {
+  embedUrl,
+  importTargetUrl,
+  oembedUrl,
+  parseVideoId,
+  watchUrl,
+  ytMusicUrl,
+} from '../src/lib/youtube'
 
 describe('parseVideoId', () => {
   it('menerima link watch biasa', () => {
@@ -33,5 +40,22 @@ describe('URL builder', () => {
       'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0',
     )
     assert.ok(oembedUrl('dQw4w9WgXcQ').includes('oembed'))
+  })
+})
+
+describe('importTargetUrl', () => {
+  const single = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+
+  it('mengubah ID polos dan link mix jadi satu video', () => {
+    assert.equal(importTargetUrl('dQw4w9WgXcQ'), single)
+    assert.equal(
+      importTargetUrl('https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVMdQw4w9WgXcQ'),
+      single,
+    )
+  })
+
+  it('membiarkan link playlist apa adanya', () => {
+    const link = 'https://music.youtube.com/playlist?list=OLAK5uy_abc'
+    assert.equal(importTargetUrl(` ${link} `), link)
   })
 })

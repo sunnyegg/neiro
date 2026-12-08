@@ -53,37 +53,15 @@ export function oembedUrl(videoId: string): string {
   return `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl(videoId))}&format=json`
 }
 
-export type OembedInfo = {
-  title: string
-  author: string
-  thumbnailUrl: string
-}
-
-type OembedResponse = {
-  title?: unknown
-  author_name?: unknown
-  thumbnail_url?: unknown
-}
-
-/** Metadata judul via oEmbed publik, tanpa API key. Null bila gagal (offline/CORS). */
-export async function fetchOembed(
-  videoId: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<OembedInfo | null> {
-  try {
-    const response = await fetchFn(oembedUrl(videoId))
-    if (!response.ok) return null
-    const data = (await response.json()) as OembedResponse
-    if (typeof data.title !== 'string' || !data.title.trim()) return null
-    return {
-      title: data.title.trim().slice(0, 200),
-      author: typeof data.author_name === 'string' ? data.author_name.trim().slice(0, 120) : '',
-      thumbnailUrl:
-        typeof data.thumbnail_url === 'string'
-          ? data.thumbnail_url
-          : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-    }
-  } catch {
-    return null
-  }
+/**
+ * The link to resolve for what the user pasted. A bare video ID becomes a link,
+ * and a song opened from an automatic mix (list=RD…) means that one song, not
+ * the endless mix around it.
+ */
+export function importTargetUrl(input: string): string {
+  const value = input.trim()
+  const videoId = parseVideoId(value)
+  const isMix = /[?&]list=RD/.test(value)
+  if (videoId && (value === videoId || isMix)) return `https://www.youtube.com/watch?v=${videoId}`
+  return value
 }

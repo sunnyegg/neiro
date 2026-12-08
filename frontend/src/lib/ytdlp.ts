@@ -87,28 +87,6 @@ function toNetworkError(cause: unknown): Error {
   return new Error(BACKEND_OFFLINE)
 }
 
-export type BackendHealth = { online: boolean; ytdlp: string | null }
-
-/** Status server impor: online/off dan ada tidaknya binary yt-dlp. */
-export async function probeBackend(timeoutMs = 2_500): Promise<BackendHealth> {
-  const controller = new AbortController()
-  const timer = window.setTimeout(() => controller.abort(), timeoutMs)
-  try {
-    const response = await fetch(apiUrl('/api/health'), { signal: controller.signal })
-    if (!response.ok) return { online: false, ytdlp: null }
-    const data = (await response.json()) as { ok?: unknown; ytdlp?: unknown; audioImport?: boolean }
-    if (data.ok !== true) return { online: false, ytdlp: null }
-    return {
-      online: true,
-      ytdlp: data.audioImport ? 'remote-api' : typeof data.ytdlp === 'string' ? data.ytdlp : null,
-    }
-  } catch {
-    return { online: false, ytdlp: null }
-  } finally {
-    window.clearTimeout(timer)
-  }
-}
-
 export async function resolveYoutube(input: string): Promise<YtdlpResolveResult> {
   let response: Response
   try {

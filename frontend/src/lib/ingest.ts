@@ -1,6 +1,6 @@
 import { parseId3 } from '@/lib/id3'
 import { uid } from '@/lib/id'
-import { fetchOembed, parseVideoId, watchUrl } from '@/lib/youtube'
+import { watchUrl } from '@/lib/youtube'
 import type { Song } from '@/types'
 
 export type SongDraft = {
@@ -22,25 +22,6 @@ function hasAudioExtension(name: string): boolean {
 
 export function isSupportedAudio(file: File): boolean {
   return file.type.startsWith('audio/') || hasAudioExtension(file.name)
-}
-
-/** Tambah lagu dari link YouTube. Judul dari oEmbed; gagal → pakai video ID. */
-export async function ingestYoutubeLink(input: string): Promise<IngestResult> {
-  const value = input.trim()
-  const videoId = parseVideoId(value)
-  if (!videoId) return { ok: false, error: 'That link is not a YouTube video.' }
-
-  const oembed = await fetchOembed(videoId)
-  const song: Song = {
-    id: uid(),
-    title: oembed?.title || `Video ${videoId}`,
-    artist: oembed?.author ?? '',
-    album: '',
-    durationSec: 0,
-    sources: [{ type: 'youtube', videoId, originalUrl: value.slice(0, 400) }],
-    createdAt: Date.now(),
-  }
-  return { ok: true, draft: { song } }
 }
 
 function readDuration(blobUrl: string, timeoutMs = 5_000): Promise<number> {

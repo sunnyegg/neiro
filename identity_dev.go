@@ -9,6 +9,9 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
+// dataFolder names the development library folder (library.db and media/).
+const dataFolder = "neiro-dev"
+
 // Development builds are a separate app from the installed one, so both can run
 // at once: their own title, dock entry and data folder (neiro-dev).
 func setIdentity(app *application.Options, window *application.WebviewWindowOptions) {

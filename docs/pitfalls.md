@@ -40,12 +40,6 @@ signals with the `dbus-monitor` command in `verify-task`.
 launch started with none. It went unnoticed since the first commit.
 **Instead:** after saving anything, reload and look for it.
 
-### A private WebKit profile cannot store Blobs
-**What happened:** seeding test audio into IndexedDB failed without a visible
-error in the screenshot script's ephemeral profile.
-**Instead:** store an `ArrayBuffer` in test seeds and wrap it in a `Blob` when it
-is played.
-
 ## Outside services
 
 ### A fake in a test only repeats our own assumption

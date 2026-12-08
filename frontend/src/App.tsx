@@ -25,6 +25,7 @@ import {
   deleteAlbum,
 } from '@/lib/db'
 import { albumBackfill } from '@/lib/albums'
+import { migrateLegacyLibrary } from '@/lib/legacyDb'
 import { findAlbumByTitle, findArtistByName, mergeArtists, normalizeName } from '@/lib/catalog'
 import { uid } from '@/lib/id'
 import { ingestAudioFile } from '@/lib/ingest'
@@ -179,7 +180,19 @@ export default function App() {
 
   useEffect(() => {
     let alive = true
-    Promise.all([getAllSongs(), getAllPlaylists(), getSettings(), getAllArtists(), getAllAlbums()])
+    // A failed move of an old IndexedDB library must not block the app; it
+    // retries on the next start because the old data is left untouched.
+    migrateLegacyLibrary()
+      .catch(() => undefined)
+      .then(() =>
+        Promise.all([
+          getAllSongs(),
+          getAllPlaylists(),
+          getSettings(),
+          getAllArtists(),
+          getAllAlbums(),
+        ]),
+      )
       .then(([loadedSongs, loadedPlaylists, settings, loadedArtists, loadedAlbums]) => {
         if (!alive) return
         setPlaylists(loadedPlaylists)

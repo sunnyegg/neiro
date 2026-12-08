@@ -42,7 +42,7 @@ evidence from here or from a test that really covers it.
 | yt-dlp, YouTube, LRCLIB or any outside service | One live call. Fakes in tests only repeat our own assumption about the response. |
 | `frontend/` UI or styles | See it in a browser, then in WebKitGTK (below). |
 | Playback, media keys, desktop integration, performance | The desktop window; a browser does not cover it (below). |
-| Stored data (`lib/db.ts`, types, backfills) | Check with data saved by the old code, not only fresh data. |
+| Stored data (`lib/db.ts`, `internal/library`, types, backfills) | Check with data saved by the old code, not only fresh data, in a `NEIRO_DATA_DIR` of your own. |
 | Build tags, `main.go`, Taskfiles | `make build`, and `make dev` if the dev setup changed. |
 
 ### Running the app
@@ -110,11 +110,23 @@ pixels matched a windowed run when this was set up. Do not pass `--window`
 unless the user agrees first; every shot opens a window that steals keyboard
 focus from whatever they are doing.
 
-It starts with an empty library. Reach the state you need with `--js`, repeated
-for each step (write test rows to IndexedDB `rak-lagu` and reload, then click
-buttons), or render the
-component with `react-dom/server` plus the built CSS into a temp HTML file and
-pass its `file://` path. Open the PNG and compare neighbouring controls: same
+The library lives behind the Go API, so a shot of `127.0.0.1:9245` reads and
+writes whatever library the running dev build uses: the user's own
+`neiro-dev` one if they started `make dev`. For anything that needs data, run a
+private server instead and shoot that:
+
+```bash
+tmp=$(mktemp -d)
+pnpm --dir frontend build
+go build -tags server -o "$tmp/neiro-server" .
+NEIRO_DATA_DIR="$tmp/data" WAILS_SERVER_PORT=18080 "$tmp/neiro-server" &
+```
+
+Seed it through the API (`PUT /api/library/songs/<id>`, `PUT
+/api/library/blobs/<key>`) or by importing in the UI, then reach the state you
+need with `--js`, repeated for each step. Or render the component with
+`react-dom/server` plus the built CSS into a temp HTML file and pass its
+`file://` path. Open the PNG and compare neighbouring controls: same
 height, border, background and label style.
 
 It cannot show an opened native dropdown, hover states or how scrolling feels;

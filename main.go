@@ -7,6 +7,7 @@ import (
 	"log"
 
 	"github.com/sunnyegg/neiro/internal/api"
+	"github.com/sunnyegg/neiro/internal/library"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -23,6 +24,18 @@ var appIcon []byte
 func main() {
 	server := api.NewDefaultServer()
 	server.Version = appVersion()
+
+	dir, err := library.DefaultDir(dataFolder)
+	if err != nil {
+		log.Fatalf("find the library folder: %v", err)
+	}
+	store, err := library.Open(dir)
+	if err != nil {
+		log.Fatalf("open the library in %s: %v", dir, err)
+	}
+	defer store.Close()
+	server.Mount("/api/library/", library.NewHandler(store))
+
 	startDevAPI(server)
 
 	options := application.Options{

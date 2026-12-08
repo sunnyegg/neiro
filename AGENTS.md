@@ -72,9 +72,11 @@ Check whether the user already has it running, and stop only what you started.
 ## Protect the user's data
 
 Released builds keep their library in `~/.local/share/neiro/`, development builds
-in `~/.local/share/neiro-dev/`, and each browser has its own. Never edit or
-delete them. Test in a private profile. A change to stored data must still read
-what older code saved.
+in `~/.local/share/neiro-dev/` (`library.db` and `media/`; a browser on
+`make dev` uses the dev one through the dev API). Older builds kept it in each
+webview's IndexedDB, which is still read once on start. Never edit or delete
+any of them. Test with `NEIRO_DATA_DIR` set to a temp folder. A change to
+stored data must still read what older code saved.
 
 ## Pitfalls
 

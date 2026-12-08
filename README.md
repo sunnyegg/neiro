@@ -20,9 +20,14 @@ is no separate server to start.
 - **Lyrics**: LRCLIB first. If it has nothing and the song has a YouTube
   source, YouTube Music's lyrics are used (an unofficial API that can break),
   then the video's uploaded subtitles (never automatic captions).
-- **Data**: the library lives in the webview's IndexedDB (database
-  `rak-lagu`) inside the app's own profile and persists across launches.
-  Moving it to SQLite and audio files on disk is planned.
+- **Data** (`internal/library`): songs, artists, albums, playlists, lyrics and
+  settings are in SQLite (`library.db`, each record stored as the frontend's
+  JSON document); audio and covers are plain files in `media/`. The UI reaches
+  them through `/api/library/...`. The folder is `~/.local/share/neiro` on
+  Linux (`neiro-dev` for development builds) and the user config folder on
+  macOS and Windows; `NEIRO_DATA_DIR` overrides it. On first start, a library
+  that an older build kept in the webview's IndexedDB (`rak-lagu`) is copied
+  over once and the old copy is left as it was.
 
 ## Releasing
 

@@ -115,7 +115,7 @@ function extensionForMime(mimeType: string): string {
   return 'm4a'
 }
 
-/** Ambil audio hasil yt-dlp dari server sebagai blob siap disimpan ke IndexedDB. */
+/** Fetch the yt-dlp audio from the server as a blob ready to store in the library. */
 export async function downloadYoutubeAudio(
   videoId: string,
   options: {

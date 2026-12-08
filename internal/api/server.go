@@ -63,6 +63,10 @@ func NewDefaultServer() *Server {
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.mux.ServeHTTP(w, r) }
 
+// Mount serves h for every path under prefix (e.g. "/api/library/"), so it is
+// reachable wherever the server is: the window and the dev API alike.
+func (s *Server) Mount(prefix string, h http.Handler) { s.mux.Handle(prefix, h) }
+
 // Middleware sends /api/* to the Go server and everything else to next
 // (the Wails asset server, or the Vite dev server in `wails3 dev`).
 func (s *Server) Middleware(next http.Handler) http.Handler {

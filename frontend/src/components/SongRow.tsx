@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { PlayIcon } from '@/components/Icons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,11 +15,14 @@ type SongRowProps = {
   /** Cover and album columns; off inside an album, where both repeat. */
   showAlbum: boolean
   active: boolean
-  selecting: boolean
-  checked: boolean
+  selecting?: boolean
+  checked?: boolean
   onPlay: () => void
-  onToggleSelect: () => void
-  onDetails: () => void
+  onToggleSelect?: () => void
+  /** Adds the ⋯ button. */
+  onDetails?: () => void
+  /** Row actions of the screen, in place of ⋯. */
+  actions?: ReactNode
 }
 
 function Thumb({ song }: { song: Song }) {
@@ -42,11 +46,12 @@ export function SongRow({
   number,
   showAlbum,
   active,
-  selecting,
-  checked,
+  selecting = false,
+  checked = false,
   onPlay,
   onToggleSelect,
   onDetails,
+  actions,
 }: SongRowProps) {
   const linkOnly = !song.sources.some((source) => source.type === 'file')
   return (
@@ -106,23 +111,32 @@ export function SongRow({
             {song.album}
           </span>
         ) : null}
-        {/* Fixed width, so the album column lines up with or without the badge. */}
-        <span className="flex w-36 shrink-0 items-center justify-end gap-3 max-sm:w-auto">
-          {linkOnly ? <Badge className="max-sm:hidden">YouTube</Badge> : null}
+        {/* Fixed width beside the album column, so it lines up with or without the badge. */}
+        <span
+          className={cn(
+            'flex shrink-0 items-center justify-end gap-3',
+            showAlbum && 'w-36 max-sm:w-auto',
+          )}
+        >
+          {/* Row actions need the room more than the badge does. */}
+          {linkOnly && !actions ? <Badge className="max-sm:hidden">YouTube</Badge> : null}
           <span className="min-w-12 text-right font-mono text-xs text-muted tabular-nums">
             {song.durationSec > 0 ? formatTime(song.durationSec) : '—'}
           </span>
         </span>
       </button>
-      <Button
-        variant="subtle"
-        size="icon"
-        onClick={onDetails}
-        aria-label={`Details for ${song.title}`}
-        title="Details"
-      >
-        ⋯
-      </Button>
+      {actions}
+      {onDetails ? (
+        <Button
+          variant="subtle"
+          size="icon"
+          onClick={onDetails}
+          aria-label={`Details for ${song.title}`}
+          title="Details"
+        >
+          ⋯
+        </Button>
+      ) : null}
     </li>
   )
 }

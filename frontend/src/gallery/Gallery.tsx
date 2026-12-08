@@ -7,6 +7,8 @@ import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { FileButton } from '@/components/ui/file-button'
 import { Input } from '@/components/ui/input'
+import { ListItem } from '@/components/ui/list-item'
+import { MasterDetail } from '@/components/ui/master-detail'
 import { PageHeader } from '@/components/ui/page-header'
 import { SearchField } from '@/components/ui/search-field'
 import { Segmented } from '@/components/ui/segmented'
@@ -145,6 +147,18 @@ export default function Gallery() {
             <Input defaultValue="Never Gonna Give You Up" />
           </Field>
         </div>
+      </Section>
+
+      <Section title="List and detail">
+        <MasterDetail
+          placeholder="Select a playlist to manage it."
+          list={
+            <ul className="m-0 list-none border-0 border-t border-solid border-rule p-0">
+              <ListItem title="Perjalanan Malam" meta="4 songs" active onClick={() => {}} />
+              <ListItem title="Pagi" meta="12 songs" active={false} onClick={() => {}} />
+            </ul>
+          }
+        />
       </Section>
 
       <Section title="Dialog">

@@ -400,27 +400,6 @@ textarea.input {
   font-size: 13px;
 }
 
-.playlist-select-wrap {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
-
-.playlist-select-wrap select.input {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 42px;
-}
-
-.playlist-select-chevron {
-  position: absolute;
-  top: 50%;
-  right: 16px;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
-
 .input::placeholder {
   color: var(--muted);
 }
@@ -439,39 +418,7 @@ textarea.input {
 
 /* --- Library --- */
 
-.intake {
-  display: grid;
-  flex: 1 1 320px;
-  max-width: 560px;
-  gap: var(--space-2);
-}
-
 /* --- Song rows --- */
-
-.playlist-card.is-active::before {
-  content: '';
-  position: absolute;
-  left: -10px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: var(--accent-strong);
-}
-
-.song-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-4);
-  min-width: 0;
-  padding: 9px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
 
 /* --- Albums --- */
 
@@ -487,12 +434,6 @@ textarea.input {
 
 .song-thumb-empty {
   border-style: dashed;
-}
-
-.song-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
 }
 
 .song-title {
@@ -579,10 +520,6 @@ textarea.input {
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
-}
-
-.detail-actions .playlist-delete {
-  margin-left: auto;
 }
 
 .detail-placeholder {
@@ -766,100 +703,6 @@ textarea.input {
 }
 
 /* --- Playlist --- */
-
-.playlist-layout {
-  display: grid;
-  gap: var(--space-7);
-  align-items: start;
-}
-
-.playlist-layout.has-detail {
-  grid-template-columns: 300px minmax(0, 1fr);
-}
-
-.playlist-list {
-  display: grid;
-  border-top: 1px solid var(--rule);
-}
-
-.playlist-card {
-  position: relative;
-  border-bottom: 1px solid var(--rule);
-}
-
-.playlist-open {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  padding: 12px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.playlist-card.is-active .song-title {
-  color: var(--accent-strong);
-}
-
-.entry-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--rule);
-}
-
-.entry-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 60px auto;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 8px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.entry-row.is-playing {
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
-}
-
-.entry-row.is-playing::before {
-  content: '';
-  position: absolute;
-  left: -10px;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  background: var(--accent-strong);
-}
-
-.entry-row.is-playing .song-title {
-  color: var(--accent-strong);
-}
-
-.entry-index {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-  text-align: right;
-}
-
-.entry-main {
-  justify-self: stretch;
-}
-
-.entry-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.entry-actions .icon-button {
-  width: 34px;
-  min-width: 34px;
-  min-height: 34px;
-}
 
 /* --- Artists --- */
 
@@ -1206,33 +1049,6 @@ textarea.input {
 
 /* --- Empty --- */
 
-.empty {
-  display: grid;
-  gap: 6px;
-  max-width: 640px;
-  border: 1px solid var(--rule-strong);
-  padding: var(--space-5);
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.empty h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 18px;
-}
-
-.empty p {
-  margin: 0;
-  max-width: 56ch;
-}
-
-.empty .primary-button,
-.empty .secondary-button {
-  margin-top: var(--space-3);
-  justify-self: start;
-}
-
 /* --- Utility --- */
 
 .spin {
@@ -1248,13 +1064,8 @@ textarea.input {
 /* Satu entrance per layar. */
 @media (prefers-reduced-motion: no-preference) {
 
-  .screen-head,
-  .playlist-layout > * {
+  .screen-head {
     animation: settle 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .playlist-layout > *:nth-child(2) {
-    animation-delay: 0.04s;
   }
 
   @keyframes settle {
@@ -1368,15 +1179,11 @@ textarea.input {
 }
 
 @media (max-width: 1100px) {
-  .entry-row.is-playing::before {
-    left: 0;
-  }
 
   .artist-card.is-active::before {
     left: 0;
   }
 
-  .playlist-layout.has-detail,
   .artists-layout.has-detail {
     grid-template-columns: 1fr;
   }
@@ -1395,11 +1202,6 @@ textarea.input {
   .detail {
     border-left: 0;
     padding-left: 0;
-  }
-
-  .playlist-layout.has-detail .detail {
-    border-top: 1px solid var(--rule-strong);
-    padding-top: var(--space-5);
   }
 }
 
@@ -1464,21 +1266,6 @@ textarea.input {
 
   .song-duration {
     min-width: 44px;
-  }
-
-  .entry-row {
-    grid-template-columns: 20px minmax(0, 1fr) auto;
-    padding: 8px;
-  }
-
-  .entry-row.is-editing > .song-duration {
-    display: none;
-  }
-
-  .entry-actions .icon-button {
-    width: 32px;
-    min-width: 32px;
-    min-height: 32px;
   }
 
   .artist-track {
@@ -1546,12 +1333,4 @@ textarea.input {
   .volume-slider {
     height: 72px;
   }
-}
-
-.empty-mascot {
-  display: block;
-  width: 144px;
-  height: 144px;
-  object-fit: contain;
-  margin-bottom: 18px;
 }

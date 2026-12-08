@@ -1,16 +1,14 @@
 import { useState } from 'react'
-import { Button } from '@/components/legacy-button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { EmptyState } from '@/components/EmptyState'
-import {
-  ChevronDownIcon,
-  DownIcon,
-  PencilIcon,
-  PlayIcon,
-  TrashIcon,
-  UpIcon,
-} from '@/components/Icons'
-import { formatTime } from '@/lib/format'
+import { DownIcon, PencilIcon, PlayIcon, TrashIcon, UpIcon } from '@/components/Icons'
+import { SongRow } from '@/components/SongRow'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { ListItem } from '@/components/ui/list-item'
+import { MasterDetail } from '@/components/ui/master-detail'
+import { PageHeader } from '@/components/ui/page-header'
+import { Select } from '@/components/ui/select'
 import type { LoadStatus, Playlist, PlaylistEntry, Song } from '@/types'
 
 type PlaylistScreenProps = {
@@ -40,13 +38,9 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
 
   if (status === 'loading') {
     return (
-      <div className="playlist-screen">
-        <header className="screen-head">
-          <div>
-            <h1>Playlists</h1>
-          </div>
-        </header>
-        <p className="lyrics-note">Loading playlists…</p>
+      <div>
+        <PageHeader title="Playlists" />
+        <p className="m-0 text-sm text-muted">Loading playlists…</p>
       </div>
     )
   }
@@ -56,134 +50,113 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
     .filter((item): item is { entry: PlaylistEntry; song: Song } => Boolean(item.song))
 
   const editingEntries = selectedPlaylist?.id === editingPlaylistId
+  const countLabel = (count: number) => `${count} ${count === 1 ? 'song' : 'songs'}`
+
+  function create() {
+    if (!newName.trim()) return
+    props.onCreate(newName.trim().slice(0, 80))
+    setNewName('')
+  }
+
+  function playFrom(index: number) {
+    if (!selectedPlaylist) return
+    props.onPlayQueue(
+      selectedPlaylist.entries.map((entry) => entry.songId),
+      index,
+    )
+  }
+
+  const list = (
+    <section className="flex flex-col gap-4" aria-label="Playlist list">
+      <div className="flex gap-2">
+        <Input
+          value={newName}
+          onChange={(event) => setNewName(event.target.value)}
+          placeholder="New playlist name"
+          aria-label="New playlist name"
+          maxLength={80}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') create()
+          }}
+        />
+        <Button size="lg" disabled={!newName.trim()} onClick={create}>
+          Create
+        </Button>
+      </div>
+
+      {playlists.length === 0 ? (
+        <EmptyState
+          title="No playlists yet"
+          description="Create your first playlist above, then fill it with songs from your library."
+        />
+      ) : (
+        <ul className="m-0 list-none border-0 border-t border-solid border-rule p-0">
+          {playlists.map((playlist) => (
+            <ListItem
+              key={playlist.id}
+              title={playlist.name}
+              meta={countLabel(playlist.entries.length)}
+              active={selectedPlaylist?.id === playlist.id}
+              onClick={() => props.onSelect(playlist.id)}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
 
   return (
-    <div className="playlist-screen">
-      <header className="screen-head">
-        <div>
-          <h1>Playlists</h1>
-          <p className="screen-sub">
-            {playlists.length} {playlists.length === 1 ? 'playlist' : 'playlists'}
-          </p>
-        </div>
-      </header>
+    <div>
+      <PageHeader
+        title="Playlists"
+        meta={`${playlists.length} ${playlists.length === 1 ? 'playlist' : 'playlists'}`}
+      />
 
-      <div className={`playlist-layout${selectedPlaylist ? ' has-detail' : ''}`}>
-        <section className="stack" aria-label="Playlist list">
-          <div className="intake">
-            <div className="row">
-              <input
-                className="input"
-                value={newName}
-                onChange={(event) => setNewName(event.target.value)}
-                placeholder="New playlist name"
-                aria-label="New playlist name"
-                maxLength={80}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && newName.trim()) {
-                    props.onCreate(newName.trim().slice(0, 80))
-                    setNewName('')
-                  }
-                }}
-              />
-              <Button
-                type="button"
-                variant="primary"
-                disabled={!newName.trim()}
-                onClick={() => {
-                  props.onCreate(newName.trim().slice(0, 80))
-                  setNewName('')
-                }}
-              >
-                Create
-              </Button>
-            </div>
-          </div>
-
-          {playlists.length === 0 ? (
-            <EmptyState
-              title="No playlists yet"
-              description="Create your first playlist above, then fill it with songs from your library."
-            />
-          ) : (
-            <div className="playlist-list">
-              {playlists.map((playlist) => (
-                <div
-                  className={`playlist-card${selectedPlaylist?.id === playlist.id ? ' is-active' : ''}`}
-                  key={playlist.id}
-                >
-                  <button
-                    type="button"
-                    className="playlist-open"
-                    onClick={() => props.onSelect(playlist.id)}
-                  >
-                    <span className="song-title">{playlist.name}</span>
-                    <span className="song-sub">
-                      {playlist.entries.length} {playlist.entries.length === 1 ? 'song' : 'songs'}
-                    </span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
+      <MasterDetail
+        list={list}
+        placeholder={playlists.length > 0 ? 'Select a playlist to manage it.' : undefined}
+      >
         {selectedPlaylist ? (
-          <section className="detail" aria-label={`Playlist ${selectedPlaylist.name}`}>
-            <div className="detail-title">
-              {renaming ? (
-                <div className="row">
-                  <input
-                    className="input"
-                    value={renameDraft}
-                    onChange={(event) => setRenameDraft(event.target.value)}
-                    maxLength={80}
-                    aria-label="Playlist name"
-                  />
-                  <Button
-                    type="button"
-                    variant="primary"
-                    onClick={() => {
-                      if (renameDraft.trim())
-                        props.onRename(selectedPlaylist.id, renameDraft.trim().slice(0, 80))
-                      setRenaming(false)
-                    }}
-                  >
-                    Save
-                  </Button>
-                  <Button type="button" variant="secondary" onClick={() => setRenaming(false)}>
-                    Cancel
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <h2>{selectedPlaylist.name}</h2>
-                  <p>
-                    {selectedPlaylist.entries.length}{' '}
-                    {selectedPlaylist.entries.length === 1 ? 'song' : 'songs'}
-                  </p>
-                </>
-              )}
-            </div>
+          <section className="flex flex-col gap-4" aria-label={`Playlist ${selectedPlaylist.name}`}>
+            {renaming ? (
+              <div className="flex gap-2">
+                <Input
+                  value={renameDraft}
+                  onChange={(event) => setRenameDraft(event.target.value)}
+                  maxLength={80}
+                  aria-label="Playlist name"
+                />
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    if (renameDraft.trim())
+                      props.onRename(selectedPlaylist.id, renameDraft.trim().slice(0, 80))
+                    setRenaming(false)
+                  }}
+                >
+                  Save
+                </Button>
+                <Button size="lg" variant="quiet" onClick={() => setRenaming(false)}>
+                  Cancel
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <h2 className="m-0 text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
+                  {selectedPlaylist.name}
+                </h2>
+                <p className="m-0 font-mono text-xs text-muted">
+                  {countLabel(selectedPlaylist.entries.length)}
+                </p>
+              </div>
+            )}
 
-            <div className="detail-actions">
-              <Button
-                type="button"
-                variant="primary"
-                onClick={() =>
-                  props.onPlayQueue(
-                    selectedPlaylist.entries.map((entry) => entry.songId),
-                    0,
-                  )
-                }
-                disabled={entrySongs.length === 0}
-              >
+            <div className="flex flex-wrap gap-2">
+              <Button variant="primary" onClick={() => playFrom(0)} disabled={entrySongs.length === 0}>
                 <PlayIcon size={14} aria-hidden="true" /> Play all
               </Button>
               <Button
-                type="button"
-                variant="secondary"
-                className="icon-button"
+                size="icon"
                 onClick={() => {
                   setRenameDraft(selectedPlaylist.name)
                   setRenaming(true)
@@ -194,8 +167,6 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
                 <PencilIcon size={16} aria-hidden="true" />
               </Button>
               <Button
-                type="button"
-                variant={editingEntries ? 'primary' : 'secondary'}
                 onClick={() => setEditingPlaylistId(editingEntries ? null : selectedPlaylist.id)}
                 aria-pressed={editingEntries}
                 disabled={entrySongs.length === 0}
@@ -203,9 +174,9 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
                 {editingEntries ? 'Done' : 'Reorder'}
               </Button>
               <Button
-                type="button"
                 variant="quiet"
-                className="icon-button playlist-delete"
+                size="icon"
+                className="ml-auto"
                 onClick={() => setPendingDelete(true)}
                 aria-label="Delete playlist"
                 title="Delete"
@@ -214,27 +185,24 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
               </Button>
             </div>
 
-            <div className="row">
-              <div className="playlist-select-wrap">
-                <select
-                  className="input"
-                  value={songToAdd}
-                  onChange={(event) => setSongToAdd(event.target.value)}
-                  aria-label="Pick a song to add"
-                >
-                  <option value="">Add a song from your library…</option>
-                  {songs.map((song) => (
-                    <option key={song.id} value={song.id}>
-                      {song.title}
-                      {song.artist ? ` · ${song.artist}` : ''}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDownIcon className="playlist-select-chevron" size={16} aria-hidden="true" />
-              </div>
+            <div className="flex gap-2">
+              <Select
+                className="flex-1"
+                selectSize="lg"
+                value={songToAdd}
+                onChange={(event) => setSongToAdd(event.target.value)}
+                aria-label="Pick a song to add"
+              >
+                <option value="">Add a song from your library…</option>
+                {songs.map((song) => (
+                  <option key={song.id} value={song.id}>
+                    {song.title}
+                    {song.artist ? ` · ${song.artist}` : ''}
+                  </option>
+                ))}
+              </Select>
               <Button
-                type="button"
-                variant="secondary"
+                size="lg"
                 disabled={!songToAdd}
                 onClick={() => {
                   if (songToAdd) props.onAddSong(selectedPlaylist.id, songToAdd)
@@ -251,65 +219,48 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
                 description="Pick a song from your library above to fill it."
               />
             ) : (
-              <ol className="entry-list">
+              <ol className="m-0 list-none border-0 border-t border-solid border-rule p-0">
                 {entrySongs.map(({ entry, song }, index) => (
-                  <li
-                    className={`entry-row${activeSongId === song.id ? ' is-playing' : ''}${editingEntries ? ' is-editing' : ''}`}
+                  <SongRow
                     key={entry.entryId}
-                    aria-current={activeSongId === song.id ? 'true' : undefined}
-                  >
-                    <span className="entry-index">{index + 1}</span>
-                    {activeSongId === song.id ? <span className="sr-only">Now playing</span> : null}
-                    <button
-                      type="button"
-                      className="song-main entry-main"
-                      onClick={() =>
-                        props.onPlayQueue(
-                          selectedPlaylist.entries.map((item) => item.songId),
-                          index,
-                        )
-                      }
-                      aria-label={`Play ${song.title}`}
-                    >
-                      <span className="song-text">
-                        <span className="song-title">{song.title}</span>
-                        <span className="song-sub">{song.artist || 'Unknown artist'}</span>
-                      </span>
-                    </button>
-                    <span className="song-duration">
-                      {song.durationSec > 0 ? formatTime(song.durationSec) : '—'}
-                    </span>
-                    {editingEntries ? (
-                      <span className="entry-actions row">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => props.onMoveEntry(selectedPlaylist.id, entry.entryId, -1)}
-                          disabled={index === 0}
-                          aria-label={`Move up ${song.title}`}
-                        >
-                          <UpIcon size={16} aria-hidden="true" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => props.onMoveEntry(selectedPlaylist.id, entry.entryId, 1)}
-                          disabled={index === entrySongs.length - 1}
-                          aria-label={`Move down ${song.title}`}
-                        >
-                          <DownIcon size={16} aria-hidden="true" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => props.onRemoveEntry(selectedPlaylist.id, entry.entryId)}
-                          aria-label={`Remove ${song.title}`}
-                        >
-                          <TrashIcon size={16} aria-hidden="true" />
-                        </Button>
-                      </span>
-                    ) : null}
-                  </li>
+                    song={song}
+                    number={index + 1}
+                    showAlbum={false}
+                    active={activeSongId === song.id}
+                    onPlay={() => playFrom(index)}
+                    actions={
+                      editingEntries ? (
+                        <span className="flex shrink-0 gap-1">
+                          <Button
+                            variant="subtle"
+                            size="icon"
+                            onClick={() => props.onMoveEntry(selectedPlaylist.id, entry.entryId, -1)}
+                            disabled={index === 0}
+                            aria-label={`Move up ${song.title}`}
+                          >
+                            <UpIcon size={16} aria-hidden="true" />
+                          </Button>
+                          <Button
+                            variant="subtle"
+                            size="icon"
+                            onClick={() => props.onMoveEntry(selectedPlaylist.id, entry.entryId, 1)}
+                            disabled={index === entrySongs.length - 1}
+                            aria-label={`Move down ${song.title}`}
+                          >
+                            <DownIcon size={16} aria-hidden="true" />
+                          </Button>
+                          <Button
+                            variant="subtle"
+                            size="icon"
+                            onClick={() => props.onRemoveEntry(selectedPlaylist.id, entry.entryId)}
+                            aria-label={`Remove ${song.title}`}
+                          >
+                            <TrashIcon size={16} aria-hidden="true" />
+                          </Button>
+                        </span>
+                      ) : null
+                    }
+                  />
                 ))}
               </ol>
             )}
@@ -326,12 +277,8 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
               }}
             />
           </section>
-        ) : playlists.length > 0 ? (
-          <aside className="detail-placeholder">
-            <p>Select a playlist to manage it.</p>
-          </aside>
         ) : null}
-      </div>
+      </MasterDetail>
     </div>
   )
 }

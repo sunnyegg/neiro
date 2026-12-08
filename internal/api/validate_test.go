@@ -238,3 +238,11 @@ func TestExplainFailure(t *testing.T) {
 		t.Errorf("empty -> %q", got)
 	}
 }
+
+func TestAlbumPlaylistNamesItsTracks(t *testing.T) {
+	target, err := ParseResolveJSON([]byte(`{"title":"Album - NeX GEn","entries":[
+		{"id":"aaaaaaaaaaa","title":"one"},{"id":"bbbbbbbbbbb","title":"two","album":"Own"}]}`))
+	if err != nil || target.Items[0].Album != "NeX GEn" || target.Items[1].Album != "Own" {
+		t.Fatalf("got %+v %v", target.Items, err)
+	}
+}

@@ -24,6 +24,7 @@ import {
   deleteArtist,
   deleteAlbum,
 } from '@/lib/db'
+import { albumBackfill } from '@/lib/albums'
 import { findAlbumByTitle, findArtistByName, mergeArtists, normalizeName } from '@/lib/catalog'
 import { uid } from '@/lib/id'
 import { ingestAudioFile } from '@/lib/ingest'
@@ -46,6 +47,8 @@ import { ArtistsScreen } from '@/screens/ArtistsScreen'
 import { LibraryScreen } from '@/screens/LibraryScreen'
 import { PlaylistScreen } from '@/screens/PlaylistScreen'
 import type {
+  LibrarySort,
+  LibraryView,
   LoadStatus,
   Lyrics,
   Playlist,
@@ -102,6 +105,12 @@ export default function App() {
   const storedSettings = useRef<Partial<Settings>>(loadJSON<Partial<Settings>>('settings', {}))
   const [repeat, setRepeat] = useState<RepeatMode>(() => storedSettings.current.repeat ?? 'off')
   const [shuffle, setShuffle] = useState(() => storedSettings.current.shuffle ?? false)
+  const [libraryView, setLibraryView] = useState<LibraryView>(
+    () => storedSettings.current.libraryView ?? 'songs',
+  )
+  const [librarySort, setLibrarySort] = useState<LibrarySort>(
+    () => storedSettings.current.librarySort ?? 'recent',
+  )
 
   const songsRef = useRef(songs)
   const artistsRef = useRef(artists)
@@ -170,10 +179,21 @@ export default function App() {
     Promise.all([getAllSongs(), getAllPlaylists(), getSettings(), getAllArtists(), getAllAlbums()])
       .then(([loadedSongs, loadedPlaylists, settings, loadedArtists, loadedAlbums]) => {
         if (!alive) return
-        setSongs(loadedSongs)
         setPlaylists(loadedPlaylists)
         setArtists(loadedArtists)
         setAlbums(loadedAlbums)
+        artistsRef.current = loadedArtists
+        albumsRef.current = loadedAlbums
+
+        // Album imports used to be saved without their album name.
+        const filled = new Map(
+          albumBackfill(loadedSongs, loadedPlaylists).map(({ song, album }) => {
+            const updated = { ...song, ...linkMetadata(song.artist, album) }
+            putSong(updated).catch(() => undefined)
+            return [song.id, updated]
+          }),
+        )
+        setSongs(loadedSongs.map((song) => filled.get(song.id) ?? song))
         if (settings?.theme) setTheme(settings.theme)
         setStatus('ready')
       })
@@ -533,9 +553,11 @@ export default function App() {
     })
   }
 
-  async function onCommitImport(commit: ImportCommit) {
-    const entryIds: string[] = []
-    for (const item of commit.rows) {
+  async function onCommitImport(commit: ImportCommit): Promise<Song[]> {
+    const added: Song[] = []
+    // One millisecond apart, so the songs keep their track order.
+    const startedAt = Date.now()
+    for (const [position, item] of commit.rows.entries()) {
       const { row, audio, artwork } = item
       const sources: SongSource[] = []
       if (audio) {
@@ -571,17 +593,17 @@ export default function App() {
         durationSec: row.row.durationSec ?? 0,
         artworkKey,
         sources,
-        createdAt: Date.now(),
+        createdAt: startedAt + position,
       }
       setSongs((previous) => [song, ...previous])
       putSong(song).catch(() => undefined)
-      entryIds.push(song.id)
+      added.push(song)
     }
-    if (commit.name === null) return
+    if (commit.name === null) return added
     const playlist: Playlist = {
       id: uid(),
       name: commit.name,
-      entries: entryIds.map((songId) => ({ entryId: uid(), songId })),
+      entries: added.map((song) => ({ entryId: uid(), songId: song.id })),
       createdAt: Date.now(),
       updatedAt: Date.now(),
     }
@@ -589,6 +611,7 @@ export default function App() {
     putPlaylist(playlist).catch(() => undefined)
     setSelectedPlaylistId(playlist.id)
     go('playlist')
+    return added
   }
 
   // --- Lyrics ---
@@ -928,6 +951,18 @@ export default function App() {
             albums={albums}
             status={status}
             selectedSong={selectedSong}
+            activeSongId={player.activeSongId}
+            view={libraryView}
+            sort={librarySort}
+            onViewChange={(next) => {
+              setLibraryView(next)
+              persistSettings({ libraryView: next })
+            }}
+            onSortChange={(next) => {
+              setLibrarySort(next)
+              persistSettings({ librarySort: next })
+            }}
+            onPlayQueue={startQueue}
             onCommitImport={onCommitImport}
             onImportFailures={setImportFailures}
             onAddFiles={onAddFiles}

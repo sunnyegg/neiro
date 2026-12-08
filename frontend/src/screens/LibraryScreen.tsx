@@ -1,253 +1,69 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { AlbumCover, AlbumGrid } from '@/components/AlbumGrid'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { EditMetadataDialog } from '@/components/EditMetadataDialog'
 import { EmptyState } from '@/components/EmptyState'
 import { ImportDialog, type ImportCommit } from '@/components/ImportDialog'
-import { LoaderIcon, SearchIcon, TrashIcon, UploadIcon } from '@/components/Icons'
+import { LoaderIcon, PlayIcon, SearchIcon, UploadIcon } from '@/components/Icons'
+import { SongDetailsDialog, type SongDetailsActions } from '@/components/SongDetailsDialog'
 import { SongRow } from '@/components/SongRow'
-import { useBlobUrl } from '@/lib/blobUrl'
-import { thumbnailUrlFor } from '@/lib/ingest'
-import { matchesQuery, matchesSourceFilter, preferredSourceIndex } from '@/lib/song'
+import {
+  albumKey,
+  albumTitleFromPlaylist,
+  groupAlbums,
+  sortAlbums,
+  sortSongs,
+} from '@/lib/albums'
+import { formatTime } from '@/lib/format'
+import { matchesQuery } from '@/lib/song'
 import { importTargetUrl } from '@/lib/youtube'
 import { resolveYoutube, type YtdlpResolveResult, type TrackFailure } from '@/lib/ytdlp'
-import type { Album, Artist, LoadStatus, Song } from '@/types'
+import type { Album, Artist, LibrarySort, LibraryView, LoadStatus, Song } from '@/types'
 
-type LibraryScreenProps = {
+type LibraryScreenProps = SongDetailsActions & {
   songs: Song[]
   artists: Artist[]
   albums: Album[]
   status: LoadStatus
   selectedSong: Song | null
-  onCommitImport: (commit: ImportCommit) => Promise<void>
+  activeSongId: string | null
+  view: LibraryView
+  sort: LibrarySort
+  onViewChange: (view: LibraryView) => void
+  onSortChange: (sort: LibrarySort) => void
+  onPlayQueue: (songIds: string[], startIndex: number) => void
+  onCommitImport: (commit: ImportCommit) => Promise<Song[]>
   onImportFailures: (failures: TrackFailure[]) => void
   onAddFiles: (files: File[]) => Promise<string[]>
-  onAttachYoutube: (song: Song, url: string) => Promise<string | null>
-  onAttachFile: (song: Song, file: File) => Promise<string | null>
   onSelect: (songId: string) => void
   onCloseDetail: () => void
-  onPlay: (song: Song, sourceIndex: number) => void
-  onUpdateMeta: (songId: string, patch: { title: string; artist: string; album: string }) => void
-  onDeleteSongs: (songIds: string[]) => void
-}
-
-function SongArtwork({ song }: { song: Song }) {
-  const blobUrl = useBlobUrl(song.artworkKey)
-  const thumb = thumbnailUrlFor(song)
-  const url = blobUrl ?? thumb
-  if (!url) return <span className="song-art song-art-empty" aria-hidden="true" />
-  return <img className="song-art" src={url} alt="" loading="lazy" />
-}
-
-function LibrarySongRow({
-  song,
-  index,
-  selected,
-  selecting,
-  checked,
-  onOpen,
-  onToggleSelect,
-  onPlay,
-}: {
-  song: Song
-  index: number
-  selected: boolean
-  selecting: boolean
-  checked: boolean
-  onOpen: () => void
-  onToggleSelect: () => void
-  onPlay: () => void
-}) {
-  const blobUrl = useBlobUrl(song.artworkKey)
-  const url = blobUrl ?? thumbnailUrlFor(song)
-  return (
-    <SongRow
-      index={index}
-      title={song.title}
-      artist={song.artist}
-      durationSec={song.durationSec}
-      sourceTypes={song.sources.map((source) => source.type)}
-      imageUrl={url}
-      active={selected}
-      selecting={selecting}
-      checked={checked}
-      onOpen={onOpen}
-      onToggleSelect={onToggleSelect}
-      onPlay={onPlay}
-    />
-  )
-}
-
-function SongDetail(
-  props: Omit<LibraryScreenProps, 'songs' | 'status' | 'onSelect'> & { song: Song },
-) {
-  const { song } = props
-  const [editingMeta, setEditingMeta] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState(false)
-  const [attachLink, setAttachLink] = useState('')
-  const [attachBusy, setAttachBusy] = useState(false)
-  const [attachError, setAttachError] = useState<string | null>(null)
-
-  async function attachLinkSource() {
-    setAttachBusy(true)
-    setAttachError(null)
-    const error = await props.onAttachYoutube(song, attachLink)
-    setAttachBusy(false)
-    if (error) setAttachError(error)
-    else setAttachLink('')
-  }
-
-  async function attachFileSource(files: File[]) {
-    if (files.length === 0) return
-    setAttachBusy(true)
-    setAttachError(null)
-    const error = await props.onAttachFile(song, files[0])
-    setAttachBusy(false)
-    if (error) setAttachError(error)
-  }
-
-  function saveMeta(patch: { title: string; artist: string; album: string }) {
-    props.onUpdateMeta(song.id, patch)
-    setEditingMeta(false)
-  }
-
-  return (
-    <section className="detail" aria-label={`Details for ${song.title}`}>
-      <div className="detail-close-row">
-        <Button type="button" variant="secondary" onClick={props.onCloseDetail}>
-          Close
-        </Button>
-      </div>
-
-      <SongArtwork song={song} />
-
-      <div className="detail-title">
-        <h2>{song.title}</h2>
-        <p>
-          {song.artist || 'Unknown artist'}
-          {song.album ? ` · ${song.album}` : ''}
-        </p>
-      </div>
-
-      <div className="detail-actions">
-        <Button
-          type="button"
-          variant="primary"
-          onClick={() => props.onPlay(song, preferredSourceIndex(song))}
-          disabled={song.sources.length === 0}
-        >
-          Play
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => setEditingMeta(true)}>
-          Edit metadata
-        </Button>
-      </div>
-
-      <div className="detail-sources">
-        {song.sources.map((source, index) => (
-          <div
-            className="source-row"
-            key={source.type === 'youtube' ? source.videoId + index : source.blobKey}
-          >
-            <span className={`source-badge source-${source.type}`}>
-              {source.type === 'youtube' ? 'YouTube' : `File: ${source.fileName}`}
-            </span>
-            <Button type="button" variant="secondary" onClick={() => props.onPlay(song, index)}>
-              Play this source
-            </Button>
-          </div>
-        ))}
-        {song.sources.length === 0 ? (
-          <p className="lyrics-note">No sources yet. Add a link or a file.</p>
-        ) : null}
-      </div>
-
-      <div className="attach-source">
-        <p className="lyrics-note">Add another source for this song:</p>
-        <div className="row">
-          <input
-            className="input"
-            value={attachLink}
-            onChange={(event) => setAttachLink(event.target.value)}
-            placeholder="YouTube link"
-            aria-label="Additional YouTube link"
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && attachLink.trim() && !attachBusy) void attachLinkSource()
-            }}
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => void attachLinkSource()}
-            disabled={!attachLink.trim() || attachBusy}
-          >
-            Attach
-          </Button>
-          <label className="secondary-button file-button">
-            Audio file
-            <input
-              type="file"
-              accept="audio/*,.mp3,.m4a,.ogg,.opus,.wav,.flac"
-              onChange={(event) => {
-                void attachFileSource(Array.from(event.target.files ?? []))
-                event.target.value = ''
-              }}
-            />
-          </label>
-        </div>
-        {attachError ? <p className="form-error">{attachError}</p> : null}
-      </div>
-
-      <div className="detail-meta">
-        <div className="row">
-          <Button type="button" variant="quiet" onClick={() => setPendingDelete(true)}>
-            <TrashIcon size={14} aria-hidden="true" /> Delete song
-          </Button>
-        </div>
-      </div>
-
-      {editingMeta ? (
-        <EditMetadataDialog
-          song={song}
-          artists={props.artists}
-          albums={props.albums}
-          onClose={() => setEditingMeta(false)}
-          onSave={saveMeta}
-        />
-      ) : null}
-
-      <ConfirmDialog
-        open={pendingDelete}
-        title="Delete this song?"
-        description={`“${song.title}” will be removed from your library and every playlist.`}
-        confirmLabel="Delete"
-        onCancel={() => setPendingDelete(false)}
-        onConfirm={() => {
-          setPendingDelete(false)
-          props.onDeleteSongs([song.id])
-        }}
-      />
-    </section>
-  )
 }
 
 export function LibraryScreen(props: LibraryScreenProps) {
-  const { songs, status, selectedSong } = props
+  const { songs, status, selectedSong, view, sort } = props
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<'all' | 'youtube' | 'file'>('all')
+  const [openAlbumKey, setOpenAlbumKey] = useState<string | null>(null)
   const [link, setLink] = useState('')
   const [adding, setAdding] = useState(false)
   const [resolving, setResolving] = useState(false)
   const [pendingImport, setPendingImport] = useState<YtdlpResolveResult | null>(null)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [fileErrors, setFileErrors] = useState<string[]>([])
-  const visible = songs.filter(
-    (song) => matchesQuery(song, query) && matchesSourceFilter(song, filter),
-  )
   const [selecting, setSelecting] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [pendingBulkDelete, setPendingBulkDelete] = useState(false)
+
+  const matching = songs.filter((song) => matchesQuery(song, query))
+  const visible = sortSongs(matching, sort)
   const selectedSongs = visible.filter((song) => selectedIds.has(song.id))
+  const allAlbums = groupAlbums(songs)
+  const matchingKeys = new Set(matching.map(albumKey))
+  const visibleAlbums = sortAlbums(
+    allAlbums.filter((album) => matchingKeys.has(album.key)),
+    sort,
+  )
+  // Becomes null, closing the album, when its last song is deleted.
+  const openAlbum = allAlbums.find((album) => album.key === openAlbumKey) ?? null
 
   async function readLink() {
     setResolving(true)
@@ -262,8 +78,13 @@ export function LibraryScreen(props: LibraryScreenProps) {
   }
 
   async function commitImport(commit: ImportCommit) {
-    await props.onCommitImport(commit)
+    const added = await props.onCommitImport(commit)
     setLink('')
+    if (added.length > 0 && albumTitleFromPlaylist(pendingImport?.title ?? '')) {
+      setSelecting(false)
+      setSelectedIds(new Set())
+      setOpenAlbumKey(albumKey(added[0]))
+    }
   }
 
   async function addFiles(files: File[]) {
@@ -304,35 +125,51 @@ export function LibraryScreen(props: LibraryScreenProps) {
     props.onDeleteSongs(ids)
   }
 
-  if (status === 'loading') {
+  function changeView(next: LibraryView) {
+    setOpenAlbumKey(null)
+    setSelecting(false)
+    setSelectedIds(new Set())
+    props.onViewChange(next)
+  }
+
+  function songList(list: Song[], showAlbum: boolean) {
+    const ids = list.map((song) => song.id)
     return (
-      <div className="library-screen">
-        <header className="screen-head">
-          <div>
-            <p className="kicker">Library</p>
-            <h1>All songs</h1>
-          </div>
-        </header>
-        <p className="lyrics-note row">
-          <LoaderIcon size={14} className="spin" aria-hidden="true" /> Loading your library…
-        </p>
-      </div>
+      <ul className="song-list">
+        {list.map((song, index) => (
+          <SongRow
+            key={song.id}
+            song={song}
+            number={index + 1}
+            showAlbum={showAlbum}
+            active={props.activeSongId === song.id}
+            selecting={selecting}
+            checked={selectedIds.has(song.id)}
+            onPlay={() => props.onPlayQueue(ids, index)}
+            onToggleSelect={() => toggleSelected(song.id)}
+            onDetails={() => props.onSelect(song.id)}
+          />
+        ))}
+      </ul>
     )
   }
 
-  if (status === 'error') {
+  if (status !== 'ready') {
     return (
       <div className="library-screen">
         <header className="screen-head">
-          <div>
-            <p className="kicker">Library</p>
-            <h1>All songs</h1>
-          </div>
+          <h1>Library</h1>
         </header>
-        <EmptyState
-          title="Could not open your library"
-          description="Browser storage is unavailable. Reload the page; if it keeps failing, check site settings."
-        />
+        {status === 'loading' ? (
+          <p className="lyrics-note row">
+            <LoaderIcon size={14} className="spin" aria-hidden="true" /> Loading your library…
+          </p>
+        ) : (
+          <EmptyState
+            title="Could not open your library"
+            description="Browser storage is unavailable. Reload the page; if it keeps failing, check site settings."
+          />
+        )}
       </div>
     )
   }
@@ -341,19 +178,12 @@ export function LibraryScreen(props: LibraryScreenProps) {
     <div className="library-screen">
       <header className="screen-head">
         <div>
-          <p className="kicker">Library</p>
-          <h1>All songs</h1>
+          <h1>Library</h1>
           <p className="screen-sub">
-            {songs.length > 0
-              ? `Your ${songs.length} ${songs.length === 1 ? 'song stays' : 'songs stay'} on this device. You do not need an account or sync.`
-              : 'Your library stays on this device. You do not need an account or sync.'}
+            {songs.length} {songs.length === 1 ? 'song' : 'songs'}
           </p>
         </div>
-      </header>
-
-      <div className={`library${selectedSong ? ' has-detail' : ''}`}>
-        <div className="library-list">
-          <section className="intake" aria-label="Add a song">
+        <section className="intake" aria-label="Add a song">
             <div className="row intake-actions">
               <input
                 className="input"
@@ -404,53 +234,94 @@ export function LibraryScreen(props: LibraryScreenProps) {
                 ))}
               </div>
             ) : null}
-          </section>
+        </section>
+      </header>
 
-          {songs.length === 0 ? (
-            <EmptyState
-              illustration={`${import.meta.env.BASE_URL}assets/neiro-mascot.png`}
-              title="Your library is empty"
-              description="Add your first song from a YouTube link or upload an audio file. Everything stays in this browser."
-            />
-          ) : (
-            <section className="catalogue" aria-label="Song catalogue">
-              <div className="toolbar">
-                <div className="search-box row">
-                  <SearchIcon size={14} aria-hidden="true" />
-                  <input
-                    className="input"
-                    value={query}
-                    onChange={(event) => {
-                      setQuery(event.target.value)
-                      setSelectedIds(new Set())
-                    }}
-                    placeholder="Search title, artist, album"
-                    aria-label="Search songs"
-                  />
+      <div className="library-list">
+        {songs.length === 0 ? (
+          <EmptyState
+            illustration={`${import.meta.env.BASE_URL}assets/neiro-mascot.png`}
+            title="Your library is empty"
+            description="Add your first song from a YouTube link or upload an audio file. Everything stays on this device."
+          />
+        ) : openAlbum ? (
+          <section className="catalogue" aria-label={openAlbum.title}>
+            <div>
+              <Button type="button" variant="secondary" onClick={() => setOpenAlbumKey(null)}>
+                {view === 'albums' ? 'All albums' : 'All songs'}
+              </Button>
+            </div>
+            <div className="library-album-head">
+              <AlbumCover album={openAlbum} />
+              <div className="detail-title">
+                <h2>{openAlbum.title}</h2>
+                <p>
+                  {openAlbum.artist ? `${openAlbum.artist}, ` : ''}
+                  {openAlbum.songs.length} {openAlbum.songs.length === 1 ? 'song' : 'songs'},{' '}
+                  {formatTime(openAlbum.songs.reduce((sum, song) => sum + song.durationSec, 0))}
+                </p>
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={() =>
+                    props.onPlayQueue(
+                      openAlbum.songs.map((song) => song.id),
+                      0,
+                    )
+                  }
+                >
+                  <PlayIcon size={14} aria-hidden="true" /> Play album
+                </Button>
+              </div>
+            </div>
+            {songList(openAlbum.songs, false)}
+          </section>
+        ) : (
+          <section className="catalogue" aria-label="Song catalogue">
+            <div className="toolbar">
+              <div className="search-box row">
+                <SearchIcon size={14} aria-hidden="true" />
+                <input
+                  className="input"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value)
+                    setSelectedIds(new Set())
+                  }}
+                  placeholder="Search title, artist, album"
+                  aria-label="Search songs"
+                />
+              </div>
+              <div className="toolbar-right">
+                <select
+                  className="input sort-select"
+                  value={sort}
+                  onChange={(event) => props.onSortChange(event.target.value as LibrarySort)}
+                  aria-label="Sort by"
+                >
+                  <option value="recent">Recently added</option>
+                  <option value="title">{view === 'albums' ? 'Album name' : 'Title'}</option>
+                  <option value="artist">Artist</option>
+                </select>
+                <div className="filter-group" role="group" aria-label="View">
+                  {(
+                    [
+                      ['songs', 'Songs'],
+                      ['albums', 'Albums'],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <Button
+                      key={value}
+                      type="button"
+                      variant={view === value ? 'primary' : 'secondary'}
+                      onClick={() => changeView(value)}
+                      aria-pressed={view === value}
+                    >
+                      {label}
+                    </Button>
+                  ))}
                 </div>
-                <div className="toolbar-right">
-                  <div className="filter-group" role="group" aria-label="Filter by source">
-                    {(
-                      [
-                        ['all', 'All'],
-                        ['youtube', 'YouTube'],
-                        ['file', 'File'],
-                      ] as const
-                    ).map(([value, label]) => (
-                      <Button
-                        key={value}
-                        type="button"
-                        variant={filter === value ? 'primary' : 'secondary'}
-                        onClick={() => {
-                          setFilter(value)
-                          setSelectedIds(new Set())
-                        }}
-                        aria-pressed={filter === value}
-                      >
-                        {label}
-                      </Button>
-                    ))}
-                  </div>
+                {view === 'songs' ? (
                   <Button
                     type="button"
                     variant={selecting ? 'primary' : 'secondary'}
@@ -459,8 +330,9 @@ export function LibraryScreen(props: LibraryScreenProps) {
                   >
                     {selecting ? 'Done' : 'Select'}
                   </Button>
-                </div>
+                ) : null}
               </div>
+            </div>
 
               {selecting ? (
                 <div className="selection-bar" role="region" aria-label="Song selection">
@@ -493,37 +365,31 @@ export function LibraryScreen(props: LibraryScreenProps) {
                 </div>
               ) : null}
 
-              {visible.length === 0 ? (
-                <EmptyState title="No matches" description="Try another search or source filter." />
-              ) : (
-                <div className="song-list">
-                  {visible.map((song, index) => (
-                    <LibrarySongRow
-                      key={song.id}
-                      song={song}
-                      index={index}
-                      selected={selectedSong?.id === song.id}
-                      selecting={selecting}
-                      checked={selectedIds.has(song.id)}
-                      onOpen={() => props.onSelect(song.id)}
-                      onToggleSelect={() => toggleSelected(song.id)}
-                      onPlay={() => props.onPlay(song, preferredSourceIndex(song))}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-        </div>
-
-        {selectedSong ? (
-          <SongDetail {...props} song={selectedSong} />
-        ) : songs.length > 0 ? (
-          <aside className="detail-placeholder" aria-hidden="true">
-            <p>Select a song to see its sources.</p>
-          </aside>
-        ) : null}
+            {visible.length === 0 ? (
+              <EmptyState title="No matches" description="Try another search." />
+            ) : view === 'albums' ? (
+              <AlbumGrid albums={visibleAlbums} onOpen={setOpenAlbumKey} />
+            ) : (
+              songList(visible, true)
+            )}
+          </section>
+        )}
       </div>
+
+      {selectedSong ? (
+        <SongDetailsDialog
+          key={selectedSong.id}
+          song={selectedSong}
+          artists={props.artists}
+          albums={props.albums}
+          onClose={props.onCloseDetail}
+          onAttachYoutube={props.onAttachYoutube}
+          onAttachFile={props.onAttachFile}
+          onPlay={props.onPlay}
+          onUpdateMeta={props.onUpdateMeta}
+          onDeleteSongs={props.onDeleteSongs}
+        />
+      ) : null}
 
       {pendingImport ? (
         <ImportDialog

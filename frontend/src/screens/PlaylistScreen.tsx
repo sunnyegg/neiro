@@ -43,7 +43,6 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
       <div className="playlist-screen">
         <header className="screen-head">
           <div>
-            <p className="kicker">Playlists</p>
             <h1>Playlists</h1>
           </div>
         </header>
@@ -62,11 +61,9 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
     <div className="playlist-screen">
       <header className="screen-head">
         <div>
-          <p className="kicker">Playlists</p>
           <h1>Playlists</h1>
           <p className="screen-sub">
-            {playlists.length} {playlists.length === 1 ? 'playlist' : 'playlists'} built from your
-            library.
+            {playlists.length} {playlists.length === 1 ? 'playlist' : 'playlists'}
           </p>
         </div>
       </header>

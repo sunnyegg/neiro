@@ -69,7 +69,13 @@ export type Theme = 'light' | 'dark'
 
 export type RepeatMode = 'off' | 'all' | 'one'
 
+export type LibraryView = 'songs' | 'albums'
+
+export type LibrarySort = 'recent' | 'title' | 'artist'
+
 export type Settings = {
+  libraryView?: LibraryView
+  librarySort?: LibrarySort
   theme: Theme
   volume?: number
   muted?: boolean

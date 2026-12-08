@@ -110,10 +110,6 @@ export function PlayerBar({
     )
   }
 
-  const source = player.activeSource ? song.sources[player.activeSource.sourceIndex] : null
-  const sourceLabel =
-    source?.type === 'file' ? source.fileName : source?.type === 'youtube' ? 'YouTube' : ''
-
   return (
     <footer
       ref={playerBarRef}
@@ -131,7 +127,7 @@ export function PlayerBar({
           )}
           <div className="player-track-text">
             <span className="song-title">{song.title}</span>
-            <span className="song-sub">{sourceLabel}</span>
+            <span className="song-sub">{song.artist || 'Unknown artist'}</span>
           </div>
         </div>
 

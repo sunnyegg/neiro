@@ -6,6 +6,7 @@ import { ImportPreviewTable } from '@/components/ImportPreviewTable'
 import { LoaderIcon } from '@/components/Icons'
 import { classifyRow, existingKeys, type ImportPreviewRow } from '@/lib/importModel'
 import { audioDurationSec } from '@/lib/ingest'
+import { albumTitleFromPlaylist } from '@/lib/albums'
 import { MAX_TRACK_DURATION_SEC } from '@/lib/limits'
 import {
   downloadYoutubeAudio,
@@ -93,7 +94,9 @@ export function ImportDialog({
   onCommit,
   onFailures,
 }: ImportDialogProps) {
-  const isPlaylist = target.kind === 'playlist'
+  // An album shows up in the library by itself, so it gets no playlist.
+  const albumTitle = target.kind === 'playlist' ? albumTitleFromPlaylist(target.title) : ''
+  const isPlaylist = target.kind === 'playlist' && !albumTitle
   const [keepAudio, setKeepAudio] = useState(true)
   const [rows, setRows] = useState(() => previewRows(target, existingSongs, true))
   const [selected, setSelected] = useState(() => rows.map((row) => row.status === 'recognized'))
@@ -233,6 +236,13 @@ export function ImportDialog({
     : 0
 
   const countLabel = `${selectedCount} ${selectedCount === 1 ? 'song' : 'songs'}`
+  const actionLabel = rows.every((row) => row.status !== 'recognized')
+    ? 'Nothing new to add'
+    : selectedCount === 0
+      ? 'Select songs to add'
+      : willDownload
+        ? `Download ${countLabel}`
+        : `Add ${countLabel}`
 
   return (
     <Dialog.Root
@@ -243,15 +253,24 @@ export function ImportDialog({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="confirm-overlay" />
-        <Dialog.Content className="confirm-dialog import-dialog">
+        <Dialog.Content
+          className="confirm-dialog import-dialog"
+          // Otherwise the playlist name opens focused with its text selected.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            ;(event.currentTarget as HTMLElement).focus()
+          }}
+        >
           <div>
             <Dialog.Title className="confirm-title">
-              {isPlaylist ? 'Import playlist' : 'Add song'}
+              {albumTitle ? 'Add album' : isPlaylist ? 'Import playlist' : 'Add song'}
             </Dialog.Title>
             <Dialog.Description className="confirm-description">
-              {isPlaylist
-                ? 'Choose which songs to add. They are also saved as a new playlist.'
-                : 'Check the song before adding it to your library.'}
+              {albumTitle
+                ? `${albumTitle}. Choose which songs to add to your library.`
+                : isPlaylist
+                  ? 'Choose which songs to add. They are also saved as a new playlist.'
+                  : 'Check the song before adding it to your library.'}
             </Dialog.Description>
           </div>
 
@@ -333,7 +352,7 @@ export function ImportDialog({
               onClick={() => void commitImport()}
             >
               {busy ? <LoaderIcon size={14} className="spin" aria-hidden="true" /> : null}
-              {willDownload ? `Download ${countLabel}` : `Add ${countLabel}`}
+              {actionLabel}
             </Button>
           </div>
         </Dialog.Content>

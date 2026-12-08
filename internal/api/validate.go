@@ -252,6 +252,15 @@ func ParseResolveJSON(raw []byte) (ResolvedTarget, error) {
 	if len(items) == 0 {
 		return ResolvedTarget{}, errors.New("This playlist has no importable tracks.")
 	}
+	// YouTube Music names an album's playlist "Album - <title>" and leaves the
+	// album off each track.
+	if album, ok := strings.CutPrefix(title, "Album - "); ok {
+		for i := range items {
+			if items[i].Album == "" {
+				items[i].Album = strings.TrimSpace(album)
+			}
+		}
+	}
 	truncated := len(items) > MaxTracks
 	if truncated {
 		items = items[:MaxTracks]

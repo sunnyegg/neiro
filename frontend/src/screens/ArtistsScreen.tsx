@@ -416,7 +416,6 @@ export function ArtistsScreen({
       <div className="artists-screen">
         <header className="screen-head">
           <div>
-            <p className="kicker">Artists</p>
             <h1>Artists</h1>
           </div>
         </header>
@@ -430,7 +429,6 @@ export function ArtistsScreen({
       <div className="artists-screen">
         <header className="screen-head">
           <div>
-            <p className="kicker">Artists</p>
             <h1>Artists</h1>
           </div>
         </header>
@@ -446,11 +444,10 @@ export function ArtistsScreen({
     <div className="artists-screen">
       <header className="screen-head">
         <div>
-          <p className="kicker">Artists</p>
           <h1>Artists</h1>
           <p className="screen-sub">
-            {artists.length} {artists.length === 1 ? 'artist' : 'artists'} · {albums.length}{' '}
-            {albums.length === 1 ? 'album' : 'albums'} built from your songs.
+            {artists.length} {artists.length === 1 ? 'artist' : 'artists'}, {albums.length}{' '}
+            {albums.length === 1 ? 'album' : 'albums'}
           </p>
         </div>
       </header>

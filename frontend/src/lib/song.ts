@@ -20,8 +20,3 @@ export function matchesQuery(song: Song, query: string): boolean {
     song.album.toLowerCase().includes(needle)
   )
 }
-
-export function matchesSourceFilter(song: Song, filter: 'all' | 'youtube' | 'file'): boolean {
-  if (filter === 'all') return true
-  return song.sources.some((source) => source.type === filter)
-}

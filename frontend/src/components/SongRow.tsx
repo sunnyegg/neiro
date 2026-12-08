@@ -1,39 +1,43 @@
-import { formatTime } from '@/lib/format'
 import { PlayIcon } from '@/components/Icons'
-import { SourceBadge } from '@/components/SourceBadge'
+import { useBlobUrl } from '@/lib/blobUrl'
+import { formatTime } from '@/lib/format'
+import { thumbnailUrlFor } from '@/lib/ingest'
+import type { Song } from '@/types'
 
 type SongRowProps = {
-  index: number
-  title: string
-  artist: string
-  durationSec: number
-  sourceTypes: ('youtube' | 'file')[]
-  imageUrl: string | null
+  song: Song
+  number: number
+  /** Cover and album columns; off inside an album, where both repeat. */
+  showAlbum: boolean
   active: boolean
   selecting: boolean
   checked: boolean
-  onOpen: () => void
-  onToggleSelect: () => void
   onPlay: () => void
+  onToggleSelect: () => void
+  onDetails: () => void
+}
+
+function Thumb({ song }: { song: Song }) {
+  const url = useBlobUrl(song.artworkKey) ?? thumbnailUrlFor(song)
+  if (!url) return <span className="song-thumb song-thumb-empty" aria-hidden="true" />
+  return <img className="song-thumb" src={url} alt="" width={44} height={44} loading="lazy" />
 }
 
 export function SongRow({
-  index,
-  title,
-  artist,
-  durationSec,
-  sourceTypes,
-  imageUrl,
+  song,
+  number,
+  showAlbum,
   active,
   selecting,
   checked,
-  onOpen,
-  onToggleSelect,
   onPlay,
+  onToggleSelect,
+  onDetails,
 }: SongRowProps) {
+  const linkOnly = !song.sources.some((source) => source.type === 'file')
   return (
-    <div
-      className={`song-row${active ? ' is-active' : ''}${selecting ? ' is-selecting' : ''}${checked ? ' is-checked' : ''}`}
+    <li
+      className={`song-row${showAlbum ? ' has-album' : ''}${active ? ' is-active' : ''}${checked ? ' is-checked' : ''}`}
     >
       {selecting ? (
         <span className="row-select">
@@ -41,42 +45,45 @@ export function SongRow({
             type="checkbox"
             checked={checked}
             onChange={onToggleSelect}
-            aria-label={`Select ${title}`}
+            aria-label={`Select ${song.title}`}
           />
         </span>
       ) : (
         <span className="row-no" aria-hidden="true">
-          {String(index + 1).padStart(2, '0')}
+          {active ? <PlayIcon size={14} /> : String(number).padStart(2, '0')}
         </span>
       )}
       <button
         type="button"
         className="song-main"
-        onClick={selecting ? onToggleSelect : onOpen}
-        aria-label={selecting ? `Select ${title}` : `Open ${title}`}
+        onClick={selecting ? onToggleSelect : onPlay}
+        aria-current={active ? 'true' : undefined}
         aria-pressed={selecting ? checked : undefined}
       >
-        {imageUrl ? (
-          <img className="song-thumb" src={imageUrl} alt="" width={44} height={44} loading="lazy" />
-        ) : (
-          <span className="song-thumb song-thumb-empty" aria-hidden="true" />
-        )}
-        <span className="song-text">
-          <span className="song-title">{title}</span>
-          <span className="song-sub">{artist || 'Unknown artist'}</span>
+        <span className="song-lead">
+          {showAlbum ? <Thumb song={song} /> : null}
+          <span className="song-text">
+            <span className="song-title">{song.title}</span>
+            <span className="song-sub">{song.artist || 'Unknown artist'}</span>
+          </span>
+        </span>
+        {showAlbum ? <span className="song-album">{song.album}</span> : null}
+        <span className="song-side">
+          {linkOnly ? <span className="source-badge">YouTube</span> : null}
+          <span className="song-duration">
+            {song.durationSec > 0 ? formatTime(song.durationSec) : '—'}
+          </span>
         </span>
       </button>
-      <span className="song-side">
-        <span className="song-badges">
-          {sourceTypes.map((type, sourceIndex) => (
-            <SourceBadge key={`${type}-${sourceIndex}`} type={type} />
-          ))}
-        </span>
-        <span className="song-duration">{durationSec > 0 ? formatTime(durationSec) : '—'}</span>
-        <button type="button" className="icon-button" onClick={onPlay} aria-label={`Play ${title}`}>
-          <PlayIcon size={18} aria-hidden="true" />
-        </button>
-      </span>
-    </div>
+      <button
+        type="button"
+        className="icon-button song-more"
+        onClick={onDetails}
+        aria-label={`Details for ${song.title}`}
+        title="Details"
+      >
+        ⋯
+      </button>
+    </li>
   )
 }

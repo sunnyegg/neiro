@@ -455,17 +455,6 @@ textarea.input {
 
 /* --- Library --- */
 
-.library {
-  display: grid;
-  gap: var(--space-6);
-  align-items: start;
-}
-
-.library.has-detail {
-  grid-template-columns: minmax(0, 1fr) 372px;
-  gap: var(--space-7);
-}
-
 .library-list {
   min-width: 0;
   display: grid;
@@ -474,9 +463,9 @@ textarea.input {
 
 .intake {
   display: grid;
-  gap: var(--space-3);
-  border-top: 1px solid var(--rule);
-  padding-top: var(--space-4);
+  flex: 1 1 320px;
+  max-width: 560px;
+  gap: var(--space-2);
 }
 
 .intake-actions .input {
@@ -597,22 +586,28 @@ textarea.input {
 /* --- Song rows --- */
 
 .song-list {
-  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   border-top: 1px solid var(--rule);
 }
 
 .song-row {
   position: relative;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 28px minmax(0, 1fr) 36px;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px 0;
   border-bottom: 1px solid var(--rule);
 }
 
 .song-row:hover {
   background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.song-row.is-active .song-title,
+.song-row.is-active .row-no {
+  color: var(--accent-strong);
 }
 
 .song-row.is-active::before,
@@ -702,10 +697,70 @@ textarea.input {
 }
 
 .song-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.song-row.has-album .song-main {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 128px;
+}
+
+.song-lead {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
+}
+
+.song-album {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-more {
+  width: 36px;
+  min-width: 36px;
+}
+
+.toolbar .sort-select {
+  width: auto;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+/* --- Albums --- */
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album-grid li {
+  min-width: 0;
+}
+
+.album-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
   padding: 0;
   border: 0;
   background: transparent;
@@ -713,6 +768,36 @@ textarea.input {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.album-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin-bottom: 4px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.album-tile:hover .album-cover {
+  border-color: var(--accent-strong);
+}
+
+.library-album-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+}
+
+.library-album-head .album-cover {
+  width: 160px;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.library-album-head .detail-title p {
+  margin-bottom: var(--space-3);
 }
 
 .song-thumb {
@@ -759,6 +844,7 @@ textarea.input {
 .song-side {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-3);
 }
 
@@ -811,8 +897,20 @@ textarea.input {
   padding-left: var(--space-5);
 }
 
-.detail-close-row {
-  display: none;
+.confirm-dialog.song-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.song-dialog-head {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
 }
 
 .song-art {
@@ -1303,13 +1401,18 @@ textarea.input {
 
 /* --- Import --- */
 
-.import-dialog {
+.confirm-dialog.import-dialog {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   width: min(640px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   overflow-y: auto;
+}
+
+/* The dialog itself takes focus on open; its controls still show their own ring. */
+.confirm-dialog.import-dialog:focus-visible {
+  outline: none;
 }
 
 .import-dialog .confirm-description {
@@ -1822,27 +1925,6 @@ textarea.input {
 
 /* --- Responsive --- */
 
-@media (max-width: 1180px) {
-  .library.has-detail {
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 28px;
-  }
-}
-
-@media (min-width: 1101px) {
-  .library .detail {
-    max-height: calc(100vh - 130px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    padding-right: 4px;
-  }
-
-  .shell:has(.player-youtube) .library .detail {
-    max-height: calc(100vh - 324px);
-  }
-}
-
 @media (max-width: 1023px) {
   .shell {
     grid-template-columns: 1fr;
@@ -1939,7 +2021,6 @@ textarea.input {
     left: 0;
   }
 
-  .library.has-detail,
   .playlist-layout.has-detail,
   .artists-layout.has-detail {
     grid-template-columns: 1fr;
@@ -1950,36 +2031,6 @@ textarea.input {
     padding-left: 0;
     border-top: 1px solid var(--rule-strong);
     padding-top: var(--space-5);
-  }
-
-  .library .detail {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: auto;
-    height: 100vh;
-    height: 100dvh;
-    z-index: 25;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-left: 0;
-    padding: 16px 18px 124px;
-    background: var(--ground);
-  }
-
-  .shell:has(.player-youtube) .library .detail {
-    padding-bottom: 284px;
-  }
-
-  .library .detail-close-row {
-    display: flex;
-    justify-content: flex-end;
-    position: sticky;
-    top: -16px;
-    z-index: 2;
-    padding: 6px 0;
-    background: var(--ground);
   }
 
   .detail-placeholder {
@@ -2025,23 +2076,9 @@ textarea.input {
     width: 92px;
   }
 
-  .library .detail {
-    padding-bottom: 164px;
-  }
-
-  .shell:has(.player-youtube) .library .detail {
-    padding-bottom: 344px;
-  }
 }
 
 @media (max-width: 640px) {
-  .library .detail {
-    padding-bottom: 264px;
-  }
-
-  .shell:has(.player-youtube) .library .detail {
-    padding-bottom: 430px;
-  }
 
   .rail {
     flex-wrap: wrap;
@@ -2072,19 +2109,26 @@ textarea.input {
   }
 
   .song-row {
+    grid-template-columns: minmax(0, 1fr) 36px;
+  }
+
+  .song-row:has(.row-select) {
+    grid-template-columns: 28px minmax(0, 1fr) 36px;
+  }
+
+  .row-no,
+  .song-album,
+  .song-side .source-badge {
+    display: none;
+  }
+
+  .song-row.has-album .song-main {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .song-row.is-selecting {
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-  }
-
-  .row-no {
-    display: none;
-  }
-
-  .song-badges {
-    display: none;
+  .library-album-head {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .song-duration {

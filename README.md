@@ -41,6 +41,10 @@ make test        # Go tests (make test-fe for frontend)
 make doctor      # check Wails system dependencies
 ```
 
+While `make dev` runs, the UI also works in a browser on this machine at
+<http://127.0.0.1:9245>. The browser has its own library, separate from the
+desktop window's. Dev builds serve the API for it on `127.0.0.1:9246`.
+
 The equivalent Wails commands:
 
 ```bash
@@ -64,7 +68,7 @@ Environment variables:
 
 200 tracks per playlist, 30-minute and 80 MB cap per download, 3 concurrent
 downloads, 8 KiB request bodies, 45 s resolve and 180 s download timeouts.
-Only the app's own window can reach the API.
+Production builds open no port: only the app's own window can reach the API.
 
 ## Known gaps
 

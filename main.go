@@ -17,6 +17,7 @@ var assets embed.FS
 
 func main() {
 	server := api.NewDefaultServer()
+	startDevAPI(server)
 
 	app := application.New(application.Options{
 		Name:        "Neiro",

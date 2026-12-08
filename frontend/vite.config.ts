@@ -3,8 +3,9 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// The desktop app serves /api from Go (internal/api) through the Wails asset
-// server, in `wails3 dev` too, so Vite needs no API proxy.
+// The desktop window gets /api from Go (internal/api) through the Wails asset
+// server. A browser opened on this dev server has no Wails in front of it, so
+// Vite forwards /api to the dev build's loopback listener (devapi.go).
 export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss()],
@@ -12,6 +13,9 @@ export default defineConfig({
   // "localhost" to ::1 only and every proxied request is refused.
   server: {
     host: '127.0.0.1',
+    proxy: {
+      '/api/': { target: 'http://127.0.0.1:9246' },
+    },
   },
   resolve: {
     alias: {

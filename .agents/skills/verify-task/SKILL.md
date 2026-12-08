@@ -40,7 +40,7 @@ evidence from here or from a test that really covers it.
 | --- | --- |
 | `internal/api` | Call the endpoint for real (below). Include a bad input. |
 | yt-dlp, YouTube, LRCLIB or any outside service | One live call. Fakes in tests only repeat our own assumption about the response. |
-| `frontend/` UI or `styles.css` | See it in a browser (below). |
+| `frontend/` UI or `styles.css` | See it in a browser, then in WebKitGTK (below). |
 | Playback, media keys, desktop integration, performance | The desktop window; a browser does not cover it (below). |
 | Stored data (`lib/db.ts`, types, backfills) | Check with data saved by the old code, not only fresh data. |
 | Build tags, `main.go`, Taskfiles | `make build`, and `make dev` if the dev setup changed. |
@@ -95,6 +95,30 @@ test passed:
 With no browser tool, render the component with `react-dom/server` plus
 `styles.css` into a temp file, and report that interaction was not tested.
 
+### Check the desktop engine too
+
+The browser tool is Chromium; the app runs in WebKitGTK, which draws some things
+differently. A sort dropdown once looked right in the browser and showed up in
+the window as a grey system button, taller than the buttons beside it. Take a
+WebKitGTK screenshot of any change to styles, and always for form controls
+(`select`, `input`, `range`, checkboxes), fonts, scrollbars and layout that
+relies on newer CSS.
+
+```bash
+.agents/skills/verify-task/scripts/webkit-shot.py \
+  http://127.0.0.1:9245/ /tmp/library.png --size 1040x700 --js "<set up the state>"
+```
+
+It starts with an empty library. Reach the state you need with `--js` (click
+buttons, or write test rows to IndexedDB `rak-lagu` and reload), or render the
+component with `react-dom/server` plus `styles.css` into a temp HTML file and
+pass its `file://` path. Open the PNG and compare neighbouring controls: same
+height, border, background and label style.
+
+It cannot show an opened native dropdown, hover states or how scrolling feels;
+list those as not verified. If it cannot run (no display or no WebKitGTK), say
+that the desktop engine was not checked.
+
 ### Screenshots for the user
 
 Every UI change comes with screenshots in the reply, so the user can judge the
@@ -113,7 +137,8 @@ is a file the user never sees.
   file-sending tool if there is one. If neither works, give the full paths and
   say the images could not be displayed.
 - Use test data from the private profile, never the user's own library.
-- Label a static render as a render, not as the running app.
+- Label a static render as a render, not as the running app, and say which
+  engine (browser or WebKitGTK) each image came from when both are used.
 
 ### Desktop-only behaviour
 

@@ -5,6 +5,7 @@ package main
 import (
 	"embed"
 	"log"
+	"net/http"
 
 	"github.com/sunnyegg/neiro/internal/api"
 	"github.com/sunnyegg/neiro/internal/library"
@@ -46,7 +47,9 @@ func main() {
 			Handler: application.AssetFileServerFS(assets),
 			// /api/* is answered by Go before the asset server (or the Vite
 			// dev server during `wails3 dev`) sees the request.
-			Middleware: server.Middleware,
+			Middleware: func(next http.Handler) http.Handler {
+				return guardAPI(server.Middleware(next))
+			},
 		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,

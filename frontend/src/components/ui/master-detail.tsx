@@ -20,11 +20,11 @@ export function MasterDetail({ list, children, placeholder }: MasterDetailProps)
         {list}
       </div>
       {children ? (
-        <div className="min-w-0 flex-1 border-0 border-l border-solid border-rule pl-6 max-lg:border-t max-lg:border-l-0 max-lg:border-rule-strong max-lg:pt-6 max-lg:pl-0">
+        <div className="glass min-w-0 flex-1 rounded-panel p-6 max-sm:p-4">
           {children}
         </div>
       ) : placeholder ? (
-        <aside className="min-w-0 flex-1 border border-dashed border-rule-strong p-6 text-sm text-muted max-lg:hidden">
+        <aside className="min-w-0 flex-1 rounded-panel border border-dashed border-glass-edge p-6 text-sm text-muted max-lg:hidden">
           {placeholder}
         </aside>
       ) : null}

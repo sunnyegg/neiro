@@ -29,9 +29,9 @@ type SongDetailsDialogProps = SongDetailsActions & {
 
 function SongArtwork({ song }: { song: Song }) {
   const url = useBlobUrl(song.artworkKey) ?? thumbnailUrlFor(song)
-  const box = 'block size-24 shrink-0 border bg-surface'
-  if (!url) return <span className={`${box} border-dashed border-rule`} aria-hidden="true" />
-  return <img className={`${box} border-solid border-rule object-cover`} src={url} alt="" />
+  const box = 'block size-24 shrink-0 rounded-control bg-ink/8'
+  if (!url) return <span className={`${box} border border-dashed border-rule-strong`} aria-hidden="true" />
+  return <img className={`${box} object-cover`} src={url} alt="" />
 }
 
 /** Everything about one song that is not playing it: metadata, sources, delete. */

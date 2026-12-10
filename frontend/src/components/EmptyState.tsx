@@ -10,7 +10,7 @@ type EmptyStateProps = {
 export function EmptyState({ title, description, illustration, action }: EmptyStateProps) {
   return (
     <section
-      className="flex max-w-xl flex-col items-start gap-1.5 border border-solid border-rule-strong p-6 text-sm text-muted"
+      className="glass flex max-w-xl flex-col items-start gap-1.5 rounded-panel p-6 text-sm text-muted"
       aria-live="polite"
     >
       {illustration ? <img src={illustration} alt="" width={144} height={144} /> : null}

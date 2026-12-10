@@ -5,12 +5,12 @@ import { thumbnailUrlFor } from '@/lib/ingest'
 export function AlbumCover({ album }: { album: AlbumGroup }) {
   const song = album.songs.find((item) => item.artworkKey) ?? album.songs[0]
   const url = useBlobUrl(song.artworkKey) ?? thumbnailUrlFor(song)
-  const box = 'block aspect-square w-full border bg-surface group-hover:border-accent-strong'
+  const box = 'block aspect-square w-full rounded-panel bg-ink/8 ring-accent-strong group-hover:ring-2'
   if (!url || !album.key) {
-    return <span className={`${box} border-dashed border-rule`} aria-hidden="true" />
+    return <span className={`${box} border border-dashed border-rule-strong`} aria-hidden="true" />
   }
   return (
-    <img className={`${box} border-solid border-rule object-cover`} src={url} alt="" loading="lazy" />
+    <img className={`${box} object-cover`} src={url} alt="" loading="lazy" />
   )
 }
 
@@ -34,7 +34,7 @@ export function AlbumGrid({
               <AlbumCover album={album} />
             </span>
             <span className="truncate font-semibold tracking-tight">{album.title}</span>
-            <span className="truncate font-mono text-xs tracking-wide text-muted uppercase">
+            <span className="truncate text-sm text-muted">
               {album.artist ||
                 `${album.songs.length} ${album.songs.length === 1 ? 'song' : 'songs'}`}
             </span>

@@ -50,11 +50,11 @@ export function LyricsDrawer({
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-0 border-b border-solid border-rule pb-3">
           <div className="min-w-0">
-            <p className="m-0 mb-2 font-mono text-xs tracking-wide text-lilac uppercase">Lyrics</p>
+            <p className="m-0 mb-1 text-sm font-medium text-lilac">Lyrics</p>
             <Dialog.Title className="m-0 text-lg leading-tight font-semibold tracking-tight wrap-anywhere">
               {song?.title ?? 'No track playing'}
             </Dialog.Title>
-            <p className="m-0 mt-1 font-mono text-xs text-muted wrap-anywhere">
+            <p className="m-0 mt-1 text-sm text-muted wrap-anywhere">
               {song ? song.artist || 'Unknown artist' : 'Play a track to see its lyrics.'}
             </p>
           </div>

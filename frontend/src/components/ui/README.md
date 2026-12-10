@@ -14,7 +14,13 @@ all at `/#/ui` while the dev server runs (both themes).
   forms. Controls that sit side by side use the same one.
 - One `primary` button per view or dialog. Everything else is `secondary`,
   `quiet`, or `danger` for destructive actions.
-- Square corners. Uppercase mono is for control labels and badges only.
+- Frosted glass is for what floats above the content: sidebar, player bar, dialogs
+  and the lyrics drawer (`glass`, `glass-strong`). Rows and lists stay solid.
+- Corners are rounded: `rounded-panel` for glass, `rounded-control` for controls,
+  `rounded-chip` inside a control, `rounded-pill` for icon buttons and badges.
+- Mono is for numbers that line up (times, the version). Labels, badges and
+  buttons are sans, in sentence case.
+- Colour behind the glass comes from `Backdrop`, which follows the playing cover.
 - No other stylesheets. A rule many places need becomes a component here or a
   `@utility` in `index.css`.
 

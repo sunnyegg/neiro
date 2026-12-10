@@ -250,7 +250,7 @@ export function LibraryScreen(props: LibraryScreenProps) {
                 <h2 className="m-0 text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
                   {openAlbum.title}
                 </h2>
-                <p className="m-0 mb-1 font-mono text-xs text-muted">
+                <p className="m-0 mb-1 text-sm text-muted">
                   {openAlbum.artist ? `${openAlbum.artist}, ` : ''}
                   {openAlbum.songs.length} {openAlbum.songs.length === 1 ? 'song' : 'songs'},{' '}
                   {formatTime(openAlbum.songs.reduce((sum, song) => sum + song.durationSec, 0))}
@@ -316,7 +316,7 @@ export function LibraryScreen(props: LibraryScreenProps) {
                 role="region"
                 aria-label="Song selection"
               >
-                <span className="font-mono text-xs tracking-wide uppercase">
+                <span className="text-sm font-medium">
                   {selectedSongs.length} selected
                 </span>
                 <Button onClick={selectAllVisible} disabled={visible.length === 0}>

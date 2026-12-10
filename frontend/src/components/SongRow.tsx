@@ -29,11 +29,11 @@ type SongRowProps = {
 
 function Thumb({ song }: { song: Song }) {
   const url = useBlobUrl(song.artworkKey) ?? thumbnailUrlFor(song)
-  const box = 'block size-11 shrink-0 border bg-surface'
-  if (!url) return <span className={`${box} border-dashed border-rule`} aria-hidden="true" />
+  const box = 'block size-11 shrink-0 rounded-control bg-ink/8'
+  if (!url) return <span className={`${box} border border-dashed border-rule-strong`} aria-hidden="true" />
   return (
     <img
-      className={`${box} border-solid border-rule object-cover`}
+      className={`${box} object-cover`}
       src={url}
       alt=""
       width={44}
@@ -60,11 +60,10 @@ export function SongRow({
   return (
     <li
       className={cn(
-        'relative flex items-center gap-3 border-0 border-b border-solid border-rule hover:bg-ink/5',
-        checked && 'bg-accent/5',
-        // The playing song gets a bar in the margin.
-        active &&
-          'before:absolute before:inset-y-2 before:-left-2.5 before:w-0.5 before:bg-accent-strong',
+        '-mx-2 flex items-center gap-3 rounded-control px-2 hover:bg-ink/6',
+        checked && 'bg-accent/10',
+        // The playing song keeps a tint, so it stays findable in a long list.
+        active && 'bg-ink/8',
       )}
     >
       {selecting ? (
@@ -78,7 +77,7 @@ export function SongRow({
       ) : (
         <span
           className={cn(
-            'flex w-7 shrink-0 justify-end font-mono text-xs tabular-nums max-sm:hidden',
+            'flex w-7 shrink-0 justify-end text-xs tabular-nums max-sm:hidden',
             active ? 'text-accent-strong' : 'text-muted',
           )}
           aria-hidden="true"
@@ -105,9 +104,7 @@ export function SongRow({
               {song.title}
             </span>
             {subtitle ? (
-              <span className="truncate font-mono text-xs tracking-wide text-muted uppercase">
-                {subtitle}
-              </span>
+              <span className="truncate text-sm text-muted">{subtitle}</span>
             ) : null}
           </span>
         </span>

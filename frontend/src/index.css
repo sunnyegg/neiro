@@ -28,8 +28,8 @@
   --ink: #221839;
   --muted: #665a80;
   --lilac: #6e4f99;
-  --rule: #d5c9e6;
-  --rule-strong: #8b7ba8;
+  --rule: rgb(34 24 57 / 0.12);
+  --rule-strong: rgb(34 24 57 / 0.3);
   --accent: #e8ff3a;
   --accent-strong: #565000;
   --accent-ink: #221839;
@@ -57,8 +57,8 @@
   --ink: #f3eefb;
   --muted: #b3a6cc;
   --lilac: #c9a7eb;
-  --rule: #3a2e5c;
-  --rule-strong: #75679b;
+  --rule: rgb(255 255 255 / 0.1);
+  --rule-strong: rgb(255 255 255 / 0.24);
   --accent: #e8ff3a;
   --accent-strong: #e8ff3a;
   --accent-ink: #17102b;

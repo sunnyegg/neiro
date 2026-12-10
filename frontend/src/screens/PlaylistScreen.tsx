@@ -145,7 +145,7 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
                 <h2 className="m-0 text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
                   {selectedPlaylist.name}
                 </h2>
-                <p className="m-0 font-mono text-xs text-muted">
+                <p className="m-0 text-sm text-muted">
                   {countLabel(selectedPlaylist.entries.length)}
                 </p>
               </div>

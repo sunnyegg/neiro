@@ -55,9 +55,7 @@ function AlbumTracks({
           <>
             <div className="flex min-w-0 flex-col gap-0.5">
               <h3 className="m-0 truncate text-base font-semibold tracking-tight">{title}</h3>
-              <span className="font-mono text-xs tracking-wide text-muted uppercase">
-                {countOf(tracks.length, 'song')}
-              </span>
+              <span className="text-sm text-muted">{countOf(tracks.length, 'song')}</span>
             </div>
             {action}
           </>
@@ -210,7 +208,7 @@ function ArtistDetail({
           <h2 className="m-0 text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
             {artist.name}
           </h2>
-          <p className="m-0 font-mono text-xs text-muted">
+          <p className="m-0 text-sm text-muted">
             {countOf(artistSongs.length, 'song')}, {countOf(artistAlbums.length, 'album')}
           </p>
         </div>
@@ -251,7 +249,7 @@ function ArtistDetail({
       </div>
 
       {mergeOpen ? (
-        <div className="flex flex-col gap-2 border border-solid border-rule p-4">
+        <div className="flex flex-col gap-2 rounded-control border border-solid border-rule-strong p-4">
           <p className="m-0 text-sm text-muted">
             Move every song and album from {artist.name} into another artist. The source entry is
             removed.

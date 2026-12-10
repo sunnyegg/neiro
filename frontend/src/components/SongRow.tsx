@@ -122,7 +122,7 @@ export function SongRow({
         >
           {/* Row actions need the room more than the badge does. */}
           {linkOnly && !actions ? <Badge className="max-sm:hidden">YouTube</Badge> : null}
-          <span className="min-w-12 text-right font-mono text-xs text-muted tabular-nums">
+          <span className="min-w-12 text-right text-sm text-muted tabular-nums">
             {song.durationSec > 0 ? formatTime(song.durationSec) : '—'}
           </span>
         </span>

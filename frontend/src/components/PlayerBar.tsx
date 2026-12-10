@@ -104,7 +104,7 @@ export function PlayerBar({
 
   const repeatLabel =
     repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat off'
-  const timeClass = 'min-w-10 text-center font-mono text-xs text-muted tabular-nums'
+  const timeClass = 'min-w-10 text-center text-sm text-muted tabular-nums'
 
   // Host embed harus selalu ada di DOM: lagu YouTube pertama bisa saja lagu
   // pertama yang diputar, sebelum panel pemutar punya isi.

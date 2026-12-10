@@ -18,8 +18,8 @@ all at `/#/ui` while the dev server runs (both themes).
   and the lyrics drawer (`glass`, `glass-strong`). Rows and lists stay solid.
 - Corners are rounded: `rounded-panel` for glass, `rounded-control` for controls,
   `rounded-chip` inside a control, `rounded-pill` for icon buttons and badges.
-- Mono is for numbers that line up (times, the version). Labels, badges and
-  buttons are sans, in sentence case.
+- One typeface, Archivo, in sentence case. Numbers that must line up (times, the
+  version) use `tabular-nums`.
 - Colour behind the glass comes from `Backdrop`, which follows the playing cover.
 - No other stylesheets. A rule many places need becomes a component here or a
   `@utility` in `index.css`.

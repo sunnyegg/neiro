@@ -75,7 +75,7 @@ export function Sidebar<View extends string>({
           )}
           <span className="max-lg:hidden">{themeLabel}</span>
         </Button>
-        <span className="px-2 font-mono text-xs text-muted max-lg:hidden">v{__APP_VERSION__}</span>
+        <span className="px-2 text-xs text-muted tabular-nums max-lg:hidden">v{__APP_VERSION__}</span>
       </div>
     </aside>
   )

@@ -226,7 +226,7 @@ export default function Gallery() {
           {COLORS.map(([name, className]) => (
             <div key={name} className="flex w-24 flex-col gap-1">
               <span className={`h-9 border border-solid border-rule-strong ${className}`} />
-              <span className="font-mono text-xs text-muted">{name}</span>
+              <span className="text-xs text-muted">{name}</span>
             </div>
           ))}
         </Row>

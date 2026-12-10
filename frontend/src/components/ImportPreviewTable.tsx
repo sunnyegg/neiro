@@ -23,7 +23,7 @@ export function ImportPreviewTable({
   const allSelected = ready > 0 && selectedCount === ready
 
   const rowClass = 'flex items-center gap-3 py-2 pr-3 pl-2'
-  const timeClass = 'shrink-0 font-mono text-xs text-muted tabular-nums'
+  const timeClass = 'shrink-0 text-sm text-muted tabular-nums'
 
   return (
     <div className="shrink-0 border-0 border-y border-solid border-rule-strong">

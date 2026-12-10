@@ -211,6 +211,7 @@
   --color-accent-ink: var(--accent-ink);
   --color-danger: var(--danger);
   --color-scrim: var(--scrim);
+  --color-glass-edge: var(--glass-edge);
 
   --font-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -241,10 +242,12 @@
   /* Below this the player bar stacks its controls under the track. */
   --breakpoint-deck: 56.3125rem;
 
-  /* Panels (glass, dialogs), controls, and round icon buttons. */
+  /* Panels (glass, dialogs), controls, items inside a control, checkboxes, round icon buttons. */
   --radius-*: initial;
   --radius-panel: 16px;
   --radius-control: 10px;
+  --radius-chip: 8px;
+  --radius-check: 5px;
   --radius-pill: 9999px;
 }
 

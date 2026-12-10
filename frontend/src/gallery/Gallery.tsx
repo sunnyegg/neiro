@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { PlayIcon, SunIcon, UploadIcon } from '@/components/Icons'
+import { Backdrop } from '@/components/ui/backdrop'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -28,6 +29,7 @@ const COLORS = [
   ['accent', 'bg-accent'],
   ['accent-strong', 'bg-accent-strong'],
   ['danger', 'bg-danger'],
+  ['glass-edge', 'bg-glass-edge'],
 ] as const
 
 const SIZES = [
@@ -63,7 +65,8 @@ export default function Gallery() {
   }
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-8 p-8">
+    <main className="isolate mx-auto flex max-w-4xl flex-col gap-8 p-8">
+      <Backdrop imageUrl={null} />
       <PageHeader title="Components" meta="The design system, in the current theme.">
         <Button onClick={toggleTheme}>
           <SunIcon size={14} aria-hidden="true" /> Switch theme
@@ -195,6 +198,19 @@ export default function Gallery() {
             }
           />
         ) : null}
+      </Section>
+
+      <Section title="Glass">
+        <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+          <div className="glass flex flex-col gap-1 rounded-panel p-5">
+            <strong>glass</strong>
+            <span className="text-sm text-muted">Floats over the backdrop: sidebar, player.</span>
+          </div>
+          <div className="glass-strong flex flex-col gap-1 rounded-panel p-5">
+            <strong>glass-strong</strong>
+            <span className="text-sm text-muted">Floats over content: dialogs, drawer.</span>
+          </div>
+        </div>
       </Section>
 
       <Section title="Type">

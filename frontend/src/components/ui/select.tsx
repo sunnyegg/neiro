@@ -16,10 +16,8 @@ export function Select({ className, selectSize = 'md', ...props }: SelectProps) 
     <span className={cn('relative inline-flex min-w-0 items-center', className)}>
       <select
         className={cn(
-          'm-0 w-full cursor-pointer appearance-none rounded-none border border-solid pr-8 pl-3 font-mono text-ink hover:border-ink disabled:cursor-default disabled:opacity-40 [&>option]:bg-surface [&>option]:text-ink',
-          selectSize === 'md'
-            ? 'h-9 border-rule-strong bg-transparent text-xs tracking-wide uppercase'
-            : 'h-11 border-rule-strong bg-surface text-sm',
+          'm-0 w-full cursor-pointer appearance-none rounded-control border border-solid border-glass-edge pr-8 pl-3 font-sans text-sm text-ink hover:bg-ink/10 disabled:cursor-default disabled:opacity-40 [&>option]:bg-surface [&>option]:text-ink',
+          selectSize === 'md' ? 'h-9 bg-ink/8' : 'h-11 bg-ink/8',
         )}
         {...props}
       />

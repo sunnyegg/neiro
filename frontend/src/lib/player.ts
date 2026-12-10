@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { audioLog } from '@/lib/audioLog'
 import { loadYoutubeApi, type YtPlayer } from '@/lib/youtubeApi'
 import type { Song } from '@/types'
 
@@ -12,6 +13,42 @@ type PlayerCore = {
 }
 
 const YT_POLL_MS = 250
+// The audio log samples the position this often, for this long after a request.
+const SAMPLE_MS = 250
+const SAMPLE_FOR_MS = 12_000
+
+const LOGGED_EVENTS = [
+  'loadstart',
+  'loadedmetadata',
+  'loadeddata',
+  'canplay',
+  'canplaythrough',
+  'play',
+  'playing',
+  'waiting',
+  'stalled',
+  'seeking',
+  'seeked',
+  'pause',
+  'ended',
+  'error',
+] as const
+
+const YT_STATES: Record<number, string> = {
+  [-1]: 'unstarted',
+  0: 'ended',
+  1: 'playing',
+  2: 'paused',
+  3: 'buffering',
+  5: 'cued',
+}
+
+function describeAudio(audio: HTMLAudioElement): string {
+  const buffered = audio.buffered.length > 0 ? audio.buffered.end(audio.buffered.length - 1) : 0
+  return `ready=${audio.readyState} net=${audio.networkState} buffered=${buffered.toFixed(1)}s${
+    audio.paused ? ' paused' : ''
+  }`
+}
 
 function clampVolume(value: number): number {
   if (!Number.isFinite(value)) return 0.9
@@ -54,6 +91,7 @@ export function usePlayer(
   const [muted, setMuted] = useState(() => options?.initialMuted ?? false)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const samplerRef = useRef<number | undefined>(undefined)
   const blobUrlRef = useRef<string | null>(null)
   const ytRef = useRef<YtPlayer | null>(null)
   const ytVideoIdRef = useRef<string | null>(null)
@@ -72,8 +110,17 @@ export function usePlayer(
       onEndedRef.current?.()
     })
     audio.addEventListener('error', () => setError('This audio file cannot be played.'))
+    if (audioLog.enabled) {
+      for (const name of LOGGED_EVENTS) {
+        audio.addEventListener(name, () => {
+          const detail = name === 'error' ? `code=${audio.error?.code}` : describeAudio(audio)
+          audioLog.add(name, detail, audio.currentTime)
+        })
+      }
+    }
     audioRef.current = audio
     return () => {
+      window.clearInterval(samplerRef.current)
       audio.pause()
       audio.src = ''
       audioRef.current = null
@@ -117,6 +164,7 @@ export function usePlayer(
   const stopFile = useCallback(() => {
     const audio = audioRef.current
     if (!audio) return
+    window.clearInterval(samplerRef.current)
     audio.pause()
     audio.removeAttribute('src')
     audio.load()
@@ -152,9 +200,23 @@ export function usePlayer(
       setTimeMs(0)
       setDurationMs(0)
       audio.src = blobUrlRef.current
+      audioLog.add('src-set')
+      if (audioLog.enabled) {
+        window.clearInterval(samplerRef.current)
+        samplerRef.current = window.setInterval(() => {
+          if (audioLog.elapsed() > SAMPLE_FOR_MS) window.clearInterval(samplerRef.current)
+          else audioLog.add('sample', describeAudio(audio), audio.currentTime)
+        }, SAMPLE_MS)
+      }
       setActiveSongId(song.id)
       setActiveSource({ kind: 'file', sourceIndex })
-      audio.play().catch(() => setError('The browser blocked playback. Press Play again.'))
+      audio
+        .play()
+        .then(() => audioLog.add('play-resolved'))
+        .catch(() => {
+          audioLog.add('play-rejected')
+          setError('The browser blocked playback. Press Play again.')
+        })
     },
     [stopYoutube],
   )
@@ -172,6 +234,7 @@ export function usePlayer(
 
       loadYoutubeApi()
         .then((YT) => {
+          audioLog.add('youtube-api-ready')
           const host = youtubeHostRef.current
           if (!host) {
             setError('The player is not ready. Press Play again.')
@@ -188,6 +251,7 @@ export function usePlayer(
             playerVars: { autoplay: 1, rel: 0 },
             events: {
               onReady: (event) => {
+                audioLog.add('youtube-ready')
                 setDurationMs(event.target.getDuration() * 1000)
                 applyYtVolume(event.target, volumeRef.current, mutedRef.current)
                 // autoplay bisa kedaluwarsa karena jeda loading API; paksa putar.
@@ -195,11 +259,18 @@ export function usePlayer(
               },
               onStateChange: (event) => {
                 setPlaying(event.data === 1)
+                // Named like the file events, so the summary reads both the same way.
+                const name =
+                  event.data === 1 ? 'playing' : event.data === 3 ? 'waiting' : 'youtube-state'
+                audioLog.add(name, YT_STATES[event.data] ?? String(event.data))
                 if (event.data === 0) onEndedRef.current?.()
                 if (event.data === 1) {
                   const timer = window.setInterval(() => {
                     if (ytRef.current && ytVideoIdRef.current === source.videoId) {
                       setTimeMs(ytRef.current.getCurrentTime() * 1000)
+                      if (audioLog.elapsed() < SAMPLE_FOR_MS) {
+                        audioLog.add('sample', undefined, ytRef.current.getCurrentTime())
+                      }
                     } else {
                       window.clearInterval(timer)
                     }

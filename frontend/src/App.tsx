@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerBar } from '@/components/PlayerBar'
 import { LyricsDrawer } from '@/components/LyricsDrawer'
 import { Sidebar } from '@/components/Sidebar'
+import { AudioLogPanel } from '@/components/AudioLogPanel'
 import { Backdrop } from '@/components/ui/backdrop'
+import { audioLog } from '@/lib/audioLog'
 import {
   getLyrics,
   getBlob,
@@ -101,6 +103,7 @@ export default function App() {
     null,
   )
   const [lyricsOpen, setLyricsOpen] = useState(false)
+  const [audioLogOpen, setAudioLogOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(() =>
     loadText('theme') === 'light' ? 'light' : 'dark',
   )
@@ -765,12 +768,14 @@ export default function App() {
   function playSource(song: Song, sourceIndex: number) {
     const source = song.sources[sourceIndex]
     if (!source) return
+    audioLog.start(song.title, source.type === 'file' ? 'file' : 'youtube')
     if (source.type === 'file') {
       getBlob(source.blobKey)
         .then((blob) => {
+          audioLog.add('file-loaded', blob ? `${Math.round(blob.size / 1024)} KiB` : 'missing')
           if (blob) player.playFile(song, sourceIndex, blob)
         })
-        .catch(() => undefined)
+        .catch(() => audioLog.add('file-failed'))
     } else {
       player.playYoutube(song, sourceIndex)
     }
@@ -922,6 +927,8 @@ export default function App() {
         player.toggleMute()
       } else if (event.key === 'l') {
         if (player.activeSongId) setLyricsOpen((previous) => !previous)
+      } else if (event.key === 'd' && import.meta.env.DEV) {
+        setAudioLogOpen((previous) => !previous)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -1074,6 +1081,9 @@ export default function App() {
           if (activeSong) onRemoveLyrics(activeSong.id)
         }}
       />
+      {import.meta.env.DEV && audioLogOpen ? (
+        <AudioLogPanel onClose={() => setAudioLogOpen(false)} />
+      ) : null}
     </div>
   )
 }

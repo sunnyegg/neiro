@@ -312,7 +312,7 @@ export function LibraryScreen(props: LibraryScreenProps) {
 
             {selecting ? (
               <div
-                className="flex flex-wrap items-center gap-3 border-0 border-y border-solid border-rule py-2.5"
+                className="flex flex-wrap items-center gap-3 border-0 border-y border-solid border-rule py-2.5 motion-safe:animate-settle"
                 role="region"
                 aria-label="Song selection"
               >

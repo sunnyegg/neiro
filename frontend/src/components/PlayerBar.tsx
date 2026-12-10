@@ -119,7 +119,7 @@ export function PlayerBar({
   return (
     <footer
       ref={playerBarRef}
-      className="glass-strong fixed inset-x-3 bottom-3 z-30 rounded-panel lg:left-64"
+      className="glass-strong fixed inset-x-3 bottom-3 z-30 rounded-panel motion-safe:animate-rise lg:left-64"
       aria-label="Player"
     >
       <div

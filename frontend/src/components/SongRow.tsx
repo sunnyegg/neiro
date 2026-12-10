@@ -60,7 +60,7 @@ export function SongRow({
   return (
     <li
       className={cn(
-        '-mx-2 flex items-center gap-3 rounded-control px-2 hover:bg-ink/6',
+        '-mx-2 flex items-center gap-3 rounded-control px-2 transition-colors hover:bg-ink/6',
         checked && 'bg-accent/10',
         // The playing song keeps a tint, so it stays findable in a long list.
         active && 'bg-ink/8',

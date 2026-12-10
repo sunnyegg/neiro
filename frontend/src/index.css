@@ -175,6 +175,18 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 
+/* The lyrics drawer slides in and out; Radix keeps it mounted while it leaves. */
+@utility motion-drawer {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-state='open'] {
+      animation: drawer-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    &[data-state='closed'] {
+      animation: drawer-out 0.16s ease-in both;
+    }
+  }
+}
+
 /* The sidebar floats 12px from the window edges. */
 @utility h-rail {
   height: calc(100vh - 24px);
@@ -234,10 +246,19 @@
   /* One entrance per screen; always pair with motion-safe:. */
   --animate-settle: settle 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 
-  --animate-drawer: drawer-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-
   /* A new cover fading in over the old one behind the glass. */
   --animate-wash: wash-in 1.2s ease-out both;
+
+  /* Dialogs: the overlay fades, the panel rises a little. They leave faster than they arrive. */
+  /* Entrances fill backwards only: a finished animation must not keep the element on its own
+     layer, where WebKit rasterises text softly. */
+  --animate-fade: fade-in 0.18s ease-out backwards;
+  --animate-fade-out: fade-out 0.14s ease-in both;
+  --animate-dialog: dialog-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-dialog-out: dialog-out 0.14s ease-in both;
+
+  /* The player bar the first time a song starts. */
+  --animate-rise: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 
   /* Below this the player bar stacks its controls under the track. */
   --breakpoint-deck: 56.3125rem;
@@ -268,5 +289,45 @@
 @keyframes wash-in {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }

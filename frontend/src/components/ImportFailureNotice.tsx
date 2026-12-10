@@ -12,7 +12,7 @@ export function ImportFailureNotice({ failures, onDismiss }: ImportFailureNotice
 
   return (
     <section
-      className="mb-4 flex shrink-0 flex-col gap-3 rounded-control border border-solid border-danger/50 bg-danger/10 p-4"
+      className="mb-4 flex shrink-0 motion-safe:animate-settle flex-col gap-3 rounded-control border border-solid border-danger/50 bg-danger/10 p-4"
       role="status"
       aria-live="polite"
       aria-label="Songs that failed to import"

@@ -942,7 +942,7 @@ export default function App() {
         onToggleTheme={toggleTheme}
       />
 
-      <main className="min-w-0 flex-1 px-9 pt-8 pb-deck max-lg:px-5 max-lg:pt-6 max-sm:px-4 max-sm:pt-5">
+      <main className="min-w-0 flex-1 px-9 pt-8 pb-deck lg:ml-64 max-lg:px-5 max-lg:pt-6 max-sm:px-4 max-sm:pt-5">
         {importFailures.length > 0 ? (
           <ImportFailureNotice failures={importFailures} onDismiss={() => setImportFailures([])} />
         ) : null}

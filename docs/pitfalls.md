@@ -26,6 +26,12 @@ the app window as a grey system button, taller than its neighbours.
 **Instead:** use `components/ui` controls, and screenshot UI changes in WebKitGTK
 with the script in `verify-task`.
 
+### A sticky element with backdrop-filter glitches while scrolling
+**What happened:** the glass sidebar was `position: sticky` and flickered whenever
+the page scrolled in WebKitGTK. The player bar, which is `fixed`, did not.
+**Instead:** put glass on `fixed` elements. A headless screenshot cannot show it
+(no GPU), so judge scrolling in `make dev`.
+
 ### Re-registering Media Session handlers lags the whole machine
 **What happened:** handlers were registered on every render. WebKitGTK re-sent
 MPRIS metadata each time, about 64 signals a second, and GNOME Shell stuttered

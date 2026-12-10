@@ -249,7 +249,7 @@ function ArtistDetail({
       </div>
 
       {mergeOpen ? (
-        <div className="flex flex-col gap-2 rounded-control border border-solid border-rule-strong p-4">
+        <div className="flex flex-col gap-2 rounded-control border border-solid border-rule-strong p-4 motion-safe:animate-settle">
           <p className="m-0 text-sm text-muted">
             Move every song and album from {artist.name} into another artist. The source entry is
             removed.

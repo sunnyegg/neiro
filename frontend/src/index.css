@@ -179,6 +179,28 @@
   }
 }
 
+/* Where a frameless window can be dragged by (read by the Wails runtime). */
+@utility window-drag {
+  --wails-draggable: drag;
+}
+
+/*
+ * The window is transparent when it is frameless, so the page rounds its own corners
+ * (16px, the panel radius) unless the window is maximised. The edge is a thin line, so
+ * the window stays visible against a wallpaper of any colour.
+ */
+:root[data-frameless]:not([data-maximised]) {
+  clip-path: inset(0 round 16px);
+}
+
+@utility window-edge {
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+  :root[data-maximised] & {
+    display: none;
+  }
+}
+
 /* The sidebar floats 12px from the window edges. */
 @utility h-rail {
   height: calc(100vh - 24px);

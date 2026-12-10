@@ -68,7 +68,9 @@ func main() {
 	}
 
 	setIdentity(&options, &window)
+	setFrame(&window)
 	app := application.New(options)
+	startFrame(app)
 	app.Window.NewWithOptions(window)
 
 	if err := app.Run(); err != nil {

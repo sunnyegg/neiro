@@ -3,8 +3,11 @@ import { PlayerBar } from '@/components/PlayerBar'
 import { LyricsDrawer } from '@/components/LyricsDrawer'
 import { Sidebar } from '@/components/Sidebar'
 import { AudioLogPanel } from '@/components/AudioLogPanel'
+import { WindowChrome } from '@/components/WindowChrome'
 import { Backdrop } from '@/components/ui/backdrop'
 import { audioLog } from '@/lib/audioLog'
+import { useWindowControls } from '@/lib/windowChrome'
+import { cn } from '@/lib/utils'
 import {
   getLyrics,
   getBlob,
@@ -104,6 +107,7 @@ export default function App() {
   )
   const [lyricsOpen, setLyricsOpen] = useState(false)
   const [audioLogOpen, setAudioLogOpen] = useState(false)
+  const windowControls = useWindowControls()
   const [theme, setTheme] = useState<Theme>(() =>
     loadText('theme') === 'light' ? 'light' : 'dark',
   )
@@ -939,7 +943,8 @@ export default function App() {
   const selectedPlaylist = playlists.find((playlist) => playlist.id === selectedPlaylistId) ?? null
 
   return (
-    <div className="isolate flex min-h-screen max-lg:flex-col">
+    <div className={cn('isolate flex min-h-screen max-lg:flex-col', windowControls && 'max-lg:pt-12')}>
+      {windowControls ? <WindowChrome controls={windowControls} /> : null}
       <Backdrop imageUrl={activeSong ? (activeArtworkUrl ?? thumbnailUrlFor(activeSong)) : null} />
       <Sidebar
         items={NAV}
@@ -949,7 +954,13 @@ export default function App() {
         onToggleTheme={toggleTheme}
       />
 
-      <main className="min-w-0 flex-1 px-9 pt-8 pb-deck lg:ml-64 max-lg:px-5 max-lg:pt-6 max-sm:px-4 max-sm:pt-5">
+      <main
+        className={cn(
+          'min-w-0 flex-1 px-9 pt-8 pb-deck lg:ml-64 max-lg:px-5 max-lg:pt-6 max-sm:px-4 max-sm:pt-5',
+          // Clears the strip along the top edge that a frameless window is dragged by.
+          windowControls && 'lg:pt-14',
+        )}
+      >
         {importFailures.length > 0 ? (
           <ImportFailureNotice failures={importFailures} onDismiss={() => setImportFailures([])} />
         ) : null}

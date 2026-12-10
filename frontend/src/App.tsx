@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerBar } from '@/components/PlayerBar'
 import { LyricsDrawer } from '@/components/LyricsDrawer'
 import { Sidebar } from '@/components/Sidebar'
+import { Backdrop } from '@/components/ui/backdrop'
 import {
   getLyrics,
   getBlob,
@@ -64,10 +65,10 @@ import type {
 
 type View = 'library' | 'playlist' | 'artists'
 
-const NAV: { view: View; label: string; no: string }[] = [
-  { view: 'library', label: 'Library', no: '01' },
-  { view: 'playlist', label: 'Playlists', no: '02' },
-  { view: 'artists', label: 'Artists', no: '03' },
+const NAV: { view: View; label: string }[] = [
+  { view: 'library', label: 'Library' },
+  { view: 'playlist', label: 'Playlists' },
+  { view: 'artists', label: 'Artists' },
 ]
 
 function viewFromHash(): View {
@@ -931,7 +932,8 @@ export default function App() {
   const selectedPlaylist = playlists.find((playlist) => playlist.id === selectedPlaylistId) ?? null
 
   return (
-    <div className="flex min-h-screen max-lg:flex-col">
+    <div className="isolate flex min-h-screen max-lg:flex-col">
+      <Backdrop imageUrl={activeSong ? (activeArtworkUrl ?? thumbnailUrlFor(activeSong)) : null} />
       <Sidebar
         items={NAV}
         current={view}

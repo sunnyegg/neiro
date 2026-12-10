@@ -69,10 +69,10 @@ export function PlayerBar({
     if (!bar || !shell) return
 
     const updateHeight = () => {
-      shell.style.setProperty(
-        '--player-bar-height',
-        `${Math.ceil(bar.getBoundingClientRect().height)}px`,
-      )
+      // From the top of the floating bar to the window edge, plus a 12px gap, so
+      // whatever sits "above the deck" clears the bar and its margin.
+      const reserved = window.innerHeight - bar.getBoundingClientRect().top + 12
+      shell.style.setProperty('--player-bar-height', `${Math.ceil(reserved)}px`)
     }
     updateHeight()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateHeight)
@@ -110,7 +110,7 @@ export function PlayerBar({
   // pertama yang diputar, sebelum panel pemutar punya isi.
   if (!song) {
     return (
-      <footer ref={playerBarRef} className="fixed inset-x-0 bottom-0 z-30" aria-hidden="true">
+      <footer ref={playerBarRef} className="fixed inset-x-3 bottom-3 z-30" aria-hidden="true">
         <div ref={youtubeHostRef} className="size-0 overflow-hidden" />
       </footer>
     )
@@ -119,7 +119,7 @@ export function PlayerBar({
   return (
     <footer
       ref={playerBarRef}
-      className="fixed inset-x-0 bottom-0 z-30 border-0 border-t border-solid border-rule-strong bg-ground lg:left-58"
+      className="glass-strong fixed inset-x-3 bottom-3 z-30 rounded-panel lg:left-64"
       aria-label="Player"
     >
       <div
@@ -135,7 +135,7 @@ export function PlayerBar({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {artworkUrl ? (
             <img
-              className="block size-11 shrink-0 border border-solid border-rule object-cover"
+              className="block size-11 shrink-0 rounded-control object-cover"
               src={artworkUrl}
               alt=""
               width={44}
@@ -143,15 +143,13 @@ export function PlayerBar({
             />
           ) : (
             <span
-              className="block size-11 shrink-0 border border-dashed border-rule"
+              className="block size-11 shrink-0 rounded-control border border-dashed border-glass-edge"
               aria-hidden="true"
             />
           )}
           <div data-testid="player-track" className="flex min-w-0 flex-col gap-0.5">
             <span className="truncate font-semibold tracking-tight">{song.title}</span>
-            <span className="truncate font-mono text-xs tracking-wide text-muted uppercase">
-              {song.artist || 'Unknown artist'}
-            </span>
+            <span className="truncate text-sm text-muted">{song.artist || 'Unknown artist'}</span>
           </div>
         </div>
 

@@ -41,12 +41,12 @@ export function Dialog({
       }}
     >
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-50 bg-scrim" />
+        <Radix.Overlay className="fixed inset-0 z-50 bg-scrim backdrop-blur-sm" />
         <Radix.Content
           onOpenAutoFocus={onOpenAutoFocus}
           className={cn(
             // Same z-index as the overlay: a dialog opened from a dialog then dims it.
-            'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-32px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 border border-solid border-rule-strong bg-surface p-6 focus-visible:outline-none',
+            'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-32px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 glass-strong rounded-panel p-6 focus-visible:outline-none',
             WIDTHS[size],
           )}
           {...(description ? {} : { 'aria-describedby': undefined })}

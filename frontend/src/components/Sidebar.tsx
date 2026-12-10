@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import type { Theme } from '@/types'
 
 type SidebarProps<View extends string> = {
-  items: readonly { view: View; label: string; no: string }[]
+  items: readonly { view: View; label: string }[]
   current: View
   theme: Theme
   onNavigate: (view: View) => void
@@ -23,21 +23,19 @@ export function Sidebar<View extends string>({
   return (
     <aside
       className={cn(
-        'sticky top-0 flex h-screen w-58 shrink-0 flex-col gap-8 self-start overflow-y-auto border-0 border-r border-solid border-rule px-5 py-6',
-        'max-lg:z-20 max-lg:h-auto max-lg:w-full max-lg:flex-row max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:self-stretch max-lg:border-r-0 max-lg:border-b max-lg:border-rule-strong max-lg:bg-ground max-lg:px-4 max-lg:py-3 max-sm:flex-wrap max-sm:gap-y-2.5',
+        'glass max-lg:glass-strong sticky top-3 m-3 flex h-rail w-58 shrink-0 flex-col gap-8 self-start overflow-y-auto rounded-panel px-4 py-5',
+        'max-lg:z-20 max-lg:mb-0 max-lg:h-auto max-lg:w-auto max-lg:flex-row max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:self-stretch max-lg:px-4 max-lg:py-2.5 max-sm:flex-wrap max-sm:gap-y-2.5',
       )}
     >
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1 px-2 max-lg:px-0">
         <span className="text-xl leading-none font-semibold tracking-tight max-lg:text-lg">
           Neiro
         </span>
-        <span className="font-mono text-xs tracking-wide text-muted uppercase max-lg:hidden">
-          Personal catalogue
-        </span>
+        <span className="text-sm text-muted max-lg:hidden">Personal catalogue</span>
       </div>
 
       <nav
-        className="flex flex-col border-0 border-t border-solid border-rule max-lg:flex-row max-lg:gap-1 max-lg:border-t-0 max-sm:order-last max-sm:w-full"
+        className="flex flex-col gap-1 max-lg:flex-row max-sm:order-last max-sm:w-full"
         aria-label="Navigasi utama"
       >
         {items.map((item) => {
@@ -49,19 +47,13 @@ export function Sidebar<View extends string>({
               aria-current={active ? 'page' : undefined}
               onClick={() => onNavigate(item.view)}
               className={cn(
-                'flex cursor-pointer appearance-none items-center gap-2.5 border-0 border-b border-solid border-rule bg-transparent px-0 py-2.5 text-left font-mono text-xs tracking-wide uppercase hover:text-ink',
-                'max-lg:h-10 max-lg:border max-lg:border-transparent max-lg:px-2.5 max-lg:py-0 max-sm:flex-1 max-sm:justify-center',
-                active ? 'text-ink max-lg:border-rule-strong' : 'text-muted',
+                'flex h-10 cursor-pointer appearance-none items-center gap-2.5 rounded-control border-0 px-3 text-left font-sans text-sm font-medium transition-colors',
+                'max-sm:flex-1 max-sm:justify-center',
+                active
+                  ? 'bg-ink/12 text-ink'
+                  : 'bg-transparent text-muted hover:bg-ink/6 hover:text-ink',
               )}
             >
-              <span
-                className={cn(
-                  'inline-flex size-6 shrink-0 items-center justify-center border border-solid max-lg:hidden',
-                  active ? 'border-accent bg-accent text-accent-ink' : 'border-rule text-muted',
-                )}
-              >
-                {item.no}
-              </span>
               {item.label}
             </button>
           )
@@ -71,7 +63,7 @@ export function Sidebar<View extends string>({
       <div className="mt-auto flex flex-col gap-2 max-lg:mt-0">
         <Button
           variant="subtle"
-          className="justify-start text-muted hover:not-disabled:text-ink max-lg:size-10 max-lg:justify-center max-lg:p-0"
+          className="justify-start text-muted hover:not-disabled:text-ink max-lg:size-10 max-lg:justify-center max-lg:rounded-pill max-lg:p-0"
           onClick={onToggleTheme}
           aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
         >
@@ -82,7 +74,7 @@ export function Sidebar<View extends string>({
           )}
           <span className="max-lg:hidden">{themeLabel}</span>
         </Button>
-        <span className="font-mono text-xs text-muted max-lg:hidden">v{__APP_VERSION__}</span>
+        <span className="px-2 font-mono text-xs text-muted max-lg:hidden">v{__APP_VERSION__}</span>
       </div>
     </aside>
   )

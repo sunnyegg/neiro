@@ -22,6 +22,7 @@ import {
 } from '@/lib/albums'
 import { formatTime } from '@/lib/format'
 import { matchesQuery } from '@/lib/song'
+import { cn } from '@/lib/utils'
 import { importTargetUrl } from '@/lib/youtube'
 import { resolveYoutube, type YtdlpResolveResult, type TrackFailure } from '@/lib/ytdlp'
 import type { Album, Artist, LibrarySort, LibraryView, LoadStatus, Song } from '@/types'
@@ -55,6 +56,8 @@ export function LibraryScreen(props: LibraryScreenProps) {
   const [pendingImport, setPendingImport] = useState<YtdlpResolveResult | null>(null)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [fileErrors, setFileErrors] = useState<string[]>([])
+  // Set once the view has been switched, so that the first display does not slide in.
+  const [switched, setSwitched] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [pendingBulkDelete, setPendingBulkDelete] = useState(false)
@@ -135,6 +138,7 @@ export function LibraryScreen(props: LibraryScreenProps) {
     setOpenAlbumKey(null)
     setSelecting(false)
     setSelectedIds(new Set())
+    setSwitched(true)
     props.onViewChange(next)
   }
 
@@ -351,13 +355,26 @@ export function LibraryScreen(props: LibraryScreenProps) {
               )}
             </div>
 
-            {visible.length === 0 ? (
-              <EmptyState title="No matches" description="Try another search." />
-            ) : view === 'albums' ? (
-              <AlbumGrid albums={visibleAlbums} onOpen={setOpenAlbumKey} />
-            ) : (
-              songList(visible, true)
-            )}
+            {/* Keyed by view, so switching mounts a new one that slides in. The clip keeps the
+                slide from adding a horizontal scrollbar; the padding keeps focus rings whole. */}
+            <div
+              key={view}
+              className={cn(
+                '-mx-1 overflow-x-clip px-1',
+                switched &&
+                  (view === 'albums'
+                    ? 'motion-safe:animate-slide-from-right'
+                    : 'motion-safe:animate-slide-from-left'),
+              )}
+            >
+              {visible.length === 0 ? (
+                <EmptyState title="No matches" description="Try another search." />
+              ) : view === 'albums' ? (
+                <AlbumGrid albums={visibleAlbums} onOpen={setOpenAlbumKey} />
+              ) : (
+                songList(visible, true)
+              )}
+            </div>
           </section>
         )}
       </div>

@@ -328,6 +328,11 @@ body {
   --animate-dialog: dialog-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-dialog-out: dialog-out 0.14s ease-in both;
 
+  /* The list or grid arriving after Songs/Albums is switched; it comes from the side the
+     highlight moved towards. Backwards fill only, like the other entrances. */
+  --animate-slide-from-right: slide-from-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-slide-from-left: slide-from-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
   /* A dropdown list opening under its button. */
   --animate-pop: pop-in 0.14s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 
@@ -389,6 +394,20 @@ body {
   to {
     opacity: 0;
     transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
   }
 }
 

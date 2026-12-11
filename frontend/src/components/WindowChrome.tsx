@@ -1,5 +1,6 @@
 import { CloseIcon, MaximiseIcon, MinimiseIcon } from '@/components/Icons'
 import { Button } from '@/components/ui/button'
+import { ScrollRail } from '@/components/ui/scroll-rail'
 import type { WindowControls } from '@/lib/windowChrome'
 
 /**
@@ -9,10 +10,12 @@ import type { WindowControls } from '@/lib/windowChrome'
 export function WindowChrome({ controls }: { controls: WindowControls }) {
   return (
     <>
+      <ScrollRail />
       <div aria-hidden="true" className="window-edge pointer-events-none fixed inset-0 z-60" />
       <div
         aria-hidden="true"
-        className="window-drag fixed inset-x-0 top-0 z-10 h-12"
+        // Stops short of the right edge, where the scrollbar is.
+        className="window-drag fixed top-0 right-3 left-0 z-10 h-12"
         onDoubleClick={controls.toggleMaximise}
       />
       <div

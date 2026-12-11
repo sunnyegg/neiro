@@ -39,6 +39,15 @@ whenever a song played.
 **Instead:** register them once and read changing values through a ref. Count
 signals with the `dbus-monitor` command in `verify-task`.
 
+### WebKitGTK draws the page's own scrollbar, and ignores `::-webkit-scrollbar` on it
+**What happened:** a styled scrollbar had no effect on the page. The native one stayed,
+grey, beside the frameless window's rounded frame instead of inside it. It also spans
+the full height, so it cannot start below the window buttons. A headless screenshot does
+not paint the page's scrollbar either, so none of this showed until the user looked.
+**Instead:** the page scrolls inside `body` (a scrollbar of an inner element is styled
+normally) and the frameless window draws `ScrollRail` over it. Judge scrollbars in
+`make dev`; a ScrollRail is plain DOM, so a screenshot does show it.
+
 ## Data
 
 ### Saved does not mean shown

@@ -10,12 +10,25 @@ type SegmentedProps<T extends string> = {
 
 /** A few exclusive choices shown side by side, such as the library view. */
 export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+  const index = Math.max(
+    0,
+    options.findIndex(([option]) => option === value),
+  )
   return (
     <div
       role="group"
       aria-label={label}
-      className="inline-flex h-9 shrink-0 gap-0.5 rounded-control border border-solid border-glass-edge bg-ink/8 p-0.5"
+      // Equal columns, so the highlight can slide by whole widths.
+      className="relative inline-grid h-9 shrink-0 auto-cols-fr grid-flow-col rounded-control border border-solid border-glass-edge bg-ink/8 p-0.5"
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0.5 left-0.5 rounded-chip bg-accent transition-transform duration-300 ease-out"
+        style={{
+          width: `calc((100% - 0.25rem) / ${options.length})`,
+          transform: `translateX(${index * 100}%)`,
+        }}
+      />
       {options.map(([option, text]) => (
         <button
           key={option}
@@ -23,10 +36,8 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
           aria-pressed={value === option}
           onClick={() => onChange(option)}
           className={cn(
-            'cursor-pointer appearance-none rounded-chip border-0 px-3 font-sans text-sm font-medium transition-colors',
-            value === option
-              ? 'bg-accent text-accent-ink'
-              : 'bg-transparent text-muted hover:bg-ink/10 hover:text-ink',
+            'relative cursor-pointer appearance-none rounded-chip border-0 bg-transparent px-3 font-sans text-sm font-medium transition-colors',
+            value === option ? 'text-accent-ink' : 'text-muted hover:bg-ink/10 hover:text-ink',
           )}
         >
           {text}

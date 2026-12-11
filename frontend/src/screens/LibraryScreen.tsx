@@ -284,14 +284,16 @@ export function LibraryScreen(props: LibraryScreenProps) {
               />
               <div className="flex flex-wrap items-center gap-2">
                 <Select
+                  className="w-44"
                   value={sort}
-                  onChange={(event) => props.onSortChange(event.target.value as LibrarySort)}
+                  onChange={(next) => props.onSortChange(next as LibrarySort)}
                   aria-label="Sort by"
-                >
-                  <option value="recent">Recently added</option>
-                  <option value="title">{view === 'albums' ? 'Album name' : 'Title'}</option>
-                  <option value="artist">Artist</option>
-                </Select>
+                  options={[
+                    { value: 'recent', label: 'Recently added' },
+                    { value: 'title', label: view === 'albums' ? 'Album name' : 'Title' },
+                    { value: 'artist', label: 'Artist' },
+                  ]}
+                />
                 <Segmented
                   label="View"
                   value={view}
@@ -301,44 +303,53 @@ export function LibraryScreen(props: LibraryScreenProps) {
                     ['albums', 'Albums'],
                   ]}
                 />
-                {view === 'songs' ? (
-                  // Not primary while selecting: the view's one accent is elsewhere.
-                  <Button onClick={toggleSelecting} aria-pressed={selecting}>
-                    {selecting ? 'Done' : 'Select'}
-                  </Button>
-                ) : null}
               </div>
             </div>
 
-            {selecting ? (
-              <div
-                className="flex flex-wrap items-center gap-3 border-0 border-y border-solid border-rule py-2.5 motion-safe:animate-settle"
-                role="region"
-                aria-label="Song selection"
-              >
-                <span className="text-sm font-medium">
-                  {selectedSongs.length} selected
-                </span>
-                <Button onClick={selectAllVisible} disabled={visible.length === 0}>
-                  Select all ({visible.length})
-                </Button>
-                <Button
-                  variant="quiet"
-                  onClick={clearSelection}
-                  disabled={selectedSongs.length === 0}
-                >
-                  Clear
-                </Button>
-                <Button
-                  variant="danger"
-                  className="ml-auto"
-                  onClick={() => setPendingBulkDelete(true)}
-                  disabled={selectedSongs.length === 0}
-                >
-                  Delete{selectedSongs.length > 0 ? ` ${selectedSongs.length}` : ''}
-                </Button>
-              </div>
-            ) : null}
+            {/* One row for the count and for selecting, so entering selection does not move the list. */}
+            <div
+              className="flex min-h-9 flex-wrap items-center gap-3"
+              role={selecting ? 'region' : undefined}
+              aria-label={selecting ? 'Song selection' : undefined}
+            >
+              {selecting ? (
+                <>
+                  <span className="text-sm font-medium">{selectedSongs.length} selected</span>
+                  <Button onClick={selectAllVisible} disabled={visible.length === 0}>
+                    Select all ({visible.length})
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    onClick={clearSelection}
+                    disabled={selectedSongs.length === 0}
+                  >
+                    Clear
+                  </Button>
+                  <Button
+                    variant="danger"
+                    className="ml-auto"
+                    onClick={() => setPendingBulkDelete(true)}
+                    disabled={selectedSongs.length === 0}
+                  >
+                    Delete{selectedSongs.length > 0 ? ` ${selectedSongs.length}` : ''}
+                  </Button>
+                  <Button onClick={toggleSelecting}>Done</Button>
+                </>
+              ) : (
+                <>
+                  <span className="text-sm text-muted">
+                    {view === 'albums'
+                      ? `${visibleAlbums.length} ${visibleAlbums.length === 1 ? 'album' : 'albums'}`
+                      : `${visible.length} ${visible.length === 1 ? 'song' : 'songs'}`}
+                  </span>
+                  {view === 'songs' ? (
+                    <Button className="ml-auto" onClick={toggleSelecting}>
+                      Select
+                    </Button>
+                  ) : null}
+                </>
+              )}
+            </div>
 
             {visible.length === 0 ? (
               <EmptyState title="No matches" description="Try another search." />

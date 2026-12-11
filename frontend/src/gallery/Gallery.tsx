@@ -57,6 +57,8 @@ const Row = ({ children }: { children: ReactNode }) => (
 export default function Gallery() {
   const [light, setLight] = useState(false)
   const [view, setView] = useState<'songs' | 'albums'>('songs')
+  const [sort, setSort] = useState('recent')
+  const [song, setSong] = useState('')
   const [open, setOpen] = useState(false)
 
   function toggleTheme() {
@@ -101,10 +103,17 @@ export default function Gallery() {
 
       <Section title="Toolbar (md)">
         <Row>
-          <Select aria-label="Sort by" defaultValue="recent">
-            <option value="recent">Recently added</option>
-            <option value="title">Title</option>
-          </Select>
+          <Select
+            className="w-40"
+            aria-label="Sort by"
+            value={sort}
+            onChange={setSort}
+            options={[
+              { value: 'recent', label: 'Recently added' },
+              { value: 'title', label: 'Title' },
+              { value: 'artist', label: 'Artist' },
+            ]}
+          />
           <Segmented
             label="View"
             value={view}
@@ -114,7 +123,6 @@ export default function Gallery() {
               ['albums', 'Albums'],
             ]}
           />
-          <Button>Select</Button>
         </Row>
       </Section>
 
@@ -130,9 +138,17 @@ export default function Gallery() {
       <Section title="Form (lg)">
         <Row>
           <Input aria-label="Link" placeholder="Paste a YouTube link" className="max-w-xs" />
-          <Select selectSize="lg" aria-label="Song" defaultValue="">
-            <option value="">Add a song from your library…</option>
-          </Select>
+          <Select
+            selectSize="lg"
+            aria-label="Song"
+            value={song}
+            onChange={setSong}
+            options={[
+              { value: '', label: 'Add a song from your library…' },
+              { value: 'a', label: 'Midnight City · M83' },
+              { value: 'b', label: 'Teardrop · Massive Attack' },
+            ]}
+          />
           <Button size="lg" variant="primary">
             Add
           </Button>

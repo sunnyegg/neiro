@@ -259,16 +259,13 @@ function ArtistDetail({
               className="min-w-48 flex-1"
               selectSize="lg"
               value={mergeTargetId}
-              onChange={(event) => setMergeTargetId(event.target.value)}
+              onChange={setMergeTargetId}
               aria-label="Merge target artist"
-            >
-              <option value="">Merge into…</option>
-              {otherArtists.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </Select>
+              options={[
+                { value: '', label: 'Merge into…' },
+                ...otherArtists.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
             <Button
               size="lg"
               variant="primary"

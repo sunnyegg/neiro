@@ -190,17 +190,16 @@ export function PlaylistScreen(props: PlaylistScreenProps) {
                 className="flex-1"
                 selectSize="lg"
                 value={songToAdd}
-                onChange={(event) => setSongToAdd(event.target.value)}
+                onChange={setSongToAdd}
                 aria-label="Pick a song to add"
-              >
-                <option value="">Add a song from your library…</option>
-                {songs.map((song) => (
-                  <option key={song.id} value={song.id}>
-                    {song.title}
-                    {song.artist ? ` · ${song.artist}` : ''}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  { value: '', label: 'Add a song from your library…' },
+                  ...songs.map((song) => ({
+                    value: song.id,
+                    label: `${song.title}${song.artist ? ` · ${song.artist}` : ''}`,
+                  })),
+                ]}
+              />
               <Button
                 size="lg"
                 disabled={!songToAdd}

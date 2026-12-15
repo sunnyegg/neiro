@@ -2,6 +2,7 @@ export {
   ArrowDown as DownIcon,
   ArrowLeft as BackIcon,
   ArrowUp as UpIcon,
+  Bug as BugIcon,
   Captions as CaptionsIcon,
   Check as CheckIcon,
   ChevronDown as ChevronDownIcon,

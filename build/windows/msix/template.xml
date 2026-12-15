@@ -17,7 +17,7 @@
         PackageDisplayName="Neiro"
         PublisherName="CN=Adila"
         PublisherDisplayName="Adila"
-        Version="0.1.0.0"
+        Version="0.1.1.0"
         PackageDescription="Personal music library">
         <Capabilities>
             <Capability Name="runFullTrust" />

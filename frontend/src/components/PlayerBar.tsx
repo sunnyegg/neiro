@@ -2,6 +2,7 @@ import { formatTime } from '@/lib/format'
 import { useBlobUrl } from '@/lib/blobUrl'
 import { thumbnailUrlFor } from '@/lib/ingest'
 import {
+  BugIcon,
   CaptionsIcon,
   PauseIcon,
   PlayIcon,
@@ -30,6 +31,8 @@ type PlayerBarProps = {
   shuffle: boolean
   lyricsOpen: boolean
   onToggleLyrics: () => void
+  /** Development builds only: shows a button that opens the audio log. */
+  audioLog?: { open: boolean; onToggle: () => void }
   onToggleShuffle: () => void
   onCycleRepeat: () => void
   onNext: () => void
@@ -46,6 +49,7 @@ export function PlayerBar({
   shuffle,
   lyricsOpen,
   onToggleLyrics,
+  audioLog,
   onToggleShuffle,
   onCycleRepeat,
   onNext,
@@ -233,6 +237,18 @@ export function PlayerBar({
             >
               <CaptionsIcon size={16} aria-hidden="true" />
             </Button>
+            {audioLog ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={audioLog.onToggle}
+                aria-pressed={audioLog.open}
+                aria-label="Audio log"
+                title="Audio log (D)"
+              >
+                <BugIcon size={16} aria-hidden="true" />
+              </Button>
+            ) : null}
           </div>
         </div>
 

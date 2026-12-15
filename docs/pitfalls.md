@@ -48,6 +48,18 @@ not paint the page's scrollbar either, so none of this showed until the user loo
 normally) and the frameless window draws `ScrollRail` over it. Judge scrollbars in
 `make dev`; a ScrollRail is plain DOM, so a screenshot does show it.
 
+### WebKitGTK plays songs from a `blob:` URL as static, silence or an error
+**What happened:** the player fetched a song and played it from `URL.createObjectURL`.
+Some m4a files came out as static with the position jumping 2-5 s ahead, some as silence
+with the position moving normally, and one failed with "Internal data stream error". VLC
+played the same files fine, and so did GStreamer outside WebKit. A direct `/api/...` URL
+is no way out: the Wails asset scheme cannot stream media (error 4). Bluetooth was blamed
+first and had nothing to do with it.
+**Instead:** play from a `data:` URL (`lib/audioSource.ts`). Judge playback by sound, not by
+the position: record a headless WebKitGTK routed to a null sink (`PULSE_SINK`,
+`PIPEWIRE_NODE`) and compare the recording with the file. Headless WebKitGTK has to allow
+autoplay; the Wails window does not, so there only a muted `play()` runs.
+
 ## Data
 
 ### Saved does not mean shown

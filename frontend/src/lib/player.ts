@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { audioLog } from '@/lib/audioLog'
+import { toDataUrl } from '@/lib/audioSource'
 import { loadYoutubeApi, type YtPlayer } from '@/lib/youtubeApi'
 import type { Song } from '@/types'
 
@@ -45,9 +46,10 @@ const YT_STATES: Record<number, string> = {
 
 function describeAudio(audio: HTMLAudioElement): string {
   const buffered = audio.buffered.length > 0 ? audio.buffered.end(audio.buffered.length - 1) : 0
+  const failure = audio.error ? ` error=${audio.error.code} "${audio.error.message}"` : ''
   return `ready=${audio.readyState} net=${audio.networkState} buffered=${buffered.toFixed(1)}s${
     audio.paused ? ' paused' : ''
-  }`
+  }${failure}`
 }
 
 function clampVolume(value: number): number {
@@ -92,7 +94,8 @@ export function usePlayer(
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const samplerRef = useRef<number | undefined>(undefined)
-  const blobUrlRef = useRef<string | null>(null)
+  // Counts play requests, so a file still being prepared is dropped if another one came after it.
+  const requestRef = useRef(0)
   const ytRef = useRef<YtPlayer | null>(null)
   const ytVideoIdRef = useRef<string | null>(null)
 
@@ -113,7 +116,7 @@ export function usePlayer(
     if (audioLog.enabled) {
       for (const name of LOGGED_EVENTS) {
         audio.addEventListener(name, () => {
-          const detail = name === 'error' ? `code=${audio.error?.code}` : describeAudio(audio)
+          const detail = describeAudio(audio)
           audioLog.add(name, detail, audio.currentTime)
         })
       }
@@ -131,7 +134,6 @@ export function usePlayer(
     return () => {
       ytRef.current?.destroy()
       ytRef.current = null
-      if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
     }
   }, [])
 
@@ -164,14 +166,11 @@ export function usePlayer(
   const stopFile = useCallback(() => {
     const audio = audioRef.current
     if (!audio) return
+    requestRef.current += 1
     window.clearInterval(samplerRef.current)
     audio.pause()
     audio.removeAttribute('src')
     audio.load()
-    if (blobUrlRef.current) {
-      URL.revokeObjectURL(blobUrlRef.current)
-      blobUrlRef.current = null
-    }
   }, [])
 
   const stopYoutube = useCallback(() => {
@@ -192,31 +191,37 @@ export function usePlayer(
       stopYoutube()
       const source = song.sources[sourceIndex]
       if (!source || source.type !== 'file') return
-      if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
-      blobUrlRef.current = URL.createObjectURL(blob)
       const audio = audioRef.current
       if (!audio) return
+      const request = ++requestRef.current
       setError(null)
       setTimeMs(0)
       setDurationMs(0)
-      audio.src = blobUrlRef.current
-      audioLog.add('src-set')
-      if (audioLog.enabled) {
-        window.clearInterval(samplerRef.current)
-        samplerRef.current = window.setInterval(() => {
-          if (audioLog.elapsed() > SAMPLE_FOR_MS) window.clearInterval(samplerRef.current)
-          else audioLog.add('sample', describeAudio(audio), audio.currentTime)
-        }, SAMPLE_MS)
-      }
       setActiveSongId(song.id)
       setActiveSource({ kind: 'file', sourceIndex })
-      audio
-        .play()
-        .then(() => audioLog.add('play-resolved'))
-        .catch(() => {
-          audioLog.add('play-rejected')
-          setError('The browser blocked playback. Press Play again.')
+      audio.pause()
+      toDataUrl(blob)
+        .then((url) => {
+          if (request !== requestRef.current) return
+          audioLog.add('data-url', `${Math.round(url.length / 1024)} KiB`)
+          audio.src = url
+          audioLog.add('src-set')
+          if (audioLog.enabled) {
+            window.clearInterval(samplerRef.current)
+            samplerRef.current = window.setInterval(() => {
+              if (audioLog.elapsed() > SAMPLE_FOR_MS) window.clearInterval(samplerRef.current)
+              else audioLog.add('sample', describeAudio(audio), audio.currentTime)
+            }, SAMPLE_MS)
+          }
+          return audio
+            .play()
+            .then(() => audioLog.add('play-resolved'))
+            .catch(() => {
+              audioLog.add('play-rejected')
+              setError('The browser blocked playback. Press Play again.')
+            })
         })
+        .catch(() => setError('This audio file cannot be played.'))
     },
     [stopYoutube],
   )

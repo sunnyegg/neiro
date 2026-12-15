@@ -1065,6 +1065,11 @@ export default function App() {
         shuffle={shuffle}
         lyricsOpen={lyricsOpen}
         onToggleLyrics={toggleLyrics}
+        audioLog={
+          import.meta.env.DEV
+            ? { open: audioLogOpen, onToggle: () => setAudioLogOpen((previous) => !previous) }
+            : undefined
+        }
         onToggleShuffle={toggleShuffle}
         onCycleRepeat={cycleRepeat}
         onNext={() => advance(1)}

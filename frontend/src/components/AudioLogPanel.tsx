@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CloseIcon } from '@/components/Icons'
 import { Button } from '@/components/ui/button'
-import { formatSession, summarize, useAudioLog, type LogSession } from '@/lib/audioLog'
+import { findJumps, formatSession, summarize, useAudioLog, type LogSession } from '@/lib/audioLog'
 import { cn } from '@/lib/utils'
 
 function ms(value: number | null): string {
@@ -10,6 +10,7 @@ function ms(value: number | null): string {
 
 function SessionView({ session, open }: { session: LogSession; open: boolean }) {
   const summary = summarize(session.entries)
+  const jumps = new Map(findJumps(session.entries).map((jump) => [jump.index, jump.skippedSec]))
   return (
     <details open={open} className="flex flex-col gap-2">
       <summary className="cursor-pointer text-sm font-medium">
@@ -36,15 +37,29 @@ function SessionView({ session, open }: { session: LogSession; open: boolean }) 
           <dt className="w-36 shrink-0 text-muted">Speed</dt>
           <dd className="m-0">{summary.speed === null ? 'n/a' : `${summary.speed}x`}</dd>
         </div>
+        <div className="flex gap-4">
+          <dt className="w-36 shrink-0 text-muted">Jumps</dt>
+          <dd className={cn('m-0', summary.jumps > 0 && 'text-danger')}>
+            {summary.jumps === 0 ? '0' : `${summary.jumps} (${summary.skippedSec} s skipped)`}
+          </dd>
+        </div>
       </dl>
       <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-xs tabular-nums">
         {session.entries.map((entry, index) => (
-          <li key={index} className={cn('flex gap-2', entry.event === 'sample' && 'text-muted')}>
+          <li
+            key={index}
+            className={cn(
+              'flex gap-2',
+              entry.event === 'sample' && 'text-muted',
+              jumps.has(index) && 'text-danger',
+            )}
+          >
             <span className="w-14 shrink-0 text-right">+{Math.round(entry.t)}</span>
             <span className="shrink-0 font-medium">{entry.event}</span>
             <span className="min-w-0 wrap-anywhere">
               {entry.detail}
               {entry.position === undefined ? '' : ` pos=${entry.position.toFixed(2)}s`}
+              {jumps.has(index) ? ` jumped ${jumps.get(index)!.toFixed(1)}s ahead` : ''}
             </span>
           </li>
         ))}

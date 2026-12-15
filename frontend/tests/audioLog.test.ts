@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { AudioLog, formatSession, summarize, type LogEntry } from '../src/lib/audioLog'
+import { AudioLog, findJumps, formatSession, summarize, type LogEntry } from '../src/lib/audioLog'
 
 function clock() {
   let value = 1000
@@ -62,6 +62,68 @@ describe('summarize', () => {
       { t: 5000, event: 'sample', position: 2.5 },
     ])
     assert.equal(summary.speed, 0.5)
+  })
+})
+
+describe('jumps', () => {
+  const sample = (t: number, position: number, detail?: string): LogEntry => ({
+    t,
+    event: 'sample',
+    position,
+    ...(detail ? { detail } : {}),
+  })
+
+  // Taken from a real log: the position went from 0.01 s to 5.20 s in one 250 ms step,
+  // then the song was paused at 10.30 s.
+  const skippedStart: LogEntry[] = [
+    { t: 375, event: 'playing' },
+    sample(387, 0.01),
+    sample(635, 5.2),
+    sample(885, 5.44),
+    sample(1135, 5.69),
+    sample(1385, 5.93),
+    sample(1635, 6.18),
+    sample(1888, 6.42),
+    sample(2140, 6.66),
+    sample(5676, 10.14),
+    sample(5928, 10.3, 'paused'),
+    sample(6182, 10.3, 'paused'),
+    sample(11977, 10.3, 'paused'),
+  ]
+
+  it('finds audio that went by unheard at the start', () => {
+    const jumps = findJumps(skippedStart)
+    assert.equal(jumps.length, 1)
+    assert.equal(jumps[0].index, 2)
+    assert.ok(Math.abs(jumps[0].skippedSec - 4.94) < 0.01)
+  })
+
+  it('does not take a pause or normal playback for a jump', () => {
+    assert.deepEqual(findJumps(skippedStart.slice(3)), [])
+  })
+
+  it('does not call a song slow because it was paused, nor fast because it jumped', () => {
+    const summary = summarize(skippedStart)
+    assert.equal(summary.jumps, 1)
+    assert.equal(summary.skippedSec, 4.9)
+    assert.ok(summary.speed !== null && summary.speed > 0.9 && summary.speed < 1.1)
+  })
+
+  it('leaves a small drift alone', () => {
+    const summary = summarize([sample(1000, 1), sample(1250, 1.4), sample(1500, 1.8)])
+    assert.equal(summary.jumps, 0)
+  })
+
+  it('marks the jump in the copied text', () => {
+    const text = formatSession({
+      id: 1,
+      title: 'Song',
+      kind: 'file',
+      startedAt: 0,
+      entries: skippedStart,
+    })
+    assert.match(text, /jumps: 1 \(4\.9s skipped\)/)
+    assert.match(text, /pos=5\.20s {2}<-- jumped 4\.9s ahead/)
   })
 })
 

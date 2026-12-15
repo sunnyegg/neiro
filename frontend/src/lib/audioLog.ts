@@ -33,13 +33,50 @@ export type Summary = {
   movingMs: number | null
   /** How many times playback ran dry after it had started (`waiting` or `stalled`). */
   stalls: number
-  /** Seconds of song per second of clock, once playing; 1 is normal. */
+  /** Seconds of song per second of clock while playing, jumps left out; 1 is normal. */
   speed: number | null
+  /** Times the position ran ahead of the clock, and the seconds of song that skipped. */
+  jumps: number
+  skippedSec: number
 }
+
+/** A sample where the position moved further than the clock did, so audio went by unheard. */
+export type Jump = { index: number; skippedSec: number }
 
 const MAX_SESSIONS = 5
 const MAX_ENTRIES = 400
 const MIN_SPAN_MS = 2000
+// The position may run this far ahead of the clock between two samples before it counts as a jump.
+const JUMP_SLACK_SEC = 0.5
+
+/** Samples taken while playing; the position stands still while paused, which is not a speed. */
+function isRunning(entry: LogEntry): boolean {
+  return (
+    entry.event === 'sample' && entry.position !== undefined && !entry.detail?.includes('paused')
+  )
+}
+
+/**
+ * Where the position ran ahead of the clock. A seek forward looks the same, which is fine
+ * for a log of the first seconds after a request.
+ */
+export function findJumps(entries: LogEntry[]): Jump[] {
+  const jumps: Jump[] = []
+  let previous: LogEntry | null = null
+  entries.forEach((entry, index) => {
+    if (!isRunning(entry)) {
+      // Once paused, the next sample starts a new stretch.
+      if (entry.event === 'sample') previous = null
+      return
+    }
+    if (previous) {
+      const ahead = entry.position! - previous.position! - (entry.t - previous.t) / 1000
+      if (ahead > JUMP_SLACK_SEC) jumps.push({ index, skippedSec: ahead })
+    }
+    previous = entry
+  })
+  return jumps
+}
 
 function firstTime(entries: LogEntry[], match: (entry: LogEntry) => boolean): number | null {
   const found = entries.find(match)
@@ -47,12 +84,27 @@ function firstTime(entries: LogEntry[], match: (entry: LogEntry) => boolean): nu
 }
 
 export function summarize(entries: LogEntry[]): Summary {
-  const moving = (entry: LogEntry) => entry.position !== undefined && entry.position > 0.05
   const playingMs = firstTime(entries, (entry) => entry.event === 'playing')
-  const samples = entries.filter(moving)
-  const first = samples[0]
-  const last = samples[samples.length - 1]
-  const span = first && last ? last.t - first.t : 0
+  const jumps = findJumps(entries)
+  const jumped = new Set(jumps.map((jump) => jump.index))
+  const first = entries.find((entry) => isRunning(entry) && entry.position! > 0.05)
+
+  // Speed over the stretches between samples that did not jump.
+  let clockMs = 0
+  let songSec = 0
+  let previous: LogEntry | null = null
+  entries.forEach((entry, index) => {
+    if (!isRunning(entry)) {
+      if (entry.event === 'sample') previous = null
+      return
+    }
+    if (previous && previous.t >= (first?.t ?? Infinity) && !jumped.has(index)) {
+      clockMs += entry.t - previous.t
+      songSec += entry.position! - previous.position!
+    }
+    previous = entry
+  })
+
   return {
     loadedMs: firstTime(entries, (entry) => entry.event === 'file-loaded'),
     playingMs,
@@ -65,10 +117,9 @@ export function summarize(entries: LogEntry[]): Summary {
             (entry) =>
               entry.t > playingMs && (entry.event === 'waiting' || entry.event === 'stalled'),
           ).length,
-    speed:
-      first && last && span >= MIN_SPAN_MS
-        ? Number(((last.position! - first.position!) / (span / 1000)).toFixed(2))
-        : null,
+    speed: clockMs >= MIN_SPAN_MS ? Number((songSec / (clockMs / 1000)).toFixed(2)) : null,
+    jumps: jumps.length,
+    skippedSec: Number(jumps.reduce((total, jump) => total + jump.skippedSec, 0).toFixed(1)),
   }
 }
 
@@ -82,13 +133,17 @@ export function formatSession(session: LogSession): string {
   const lines = [
     `${session.title} (${session.kind}) requested at ${new Date(session.startedAt).toISOString()}`,
     `file loaded: ${ms(summary.loadedMs)}, playing: ${ms(summary.playingMs)}, position moving: ${ms(summary.movingMs)}`,
-    `stalls: ${summary.stalls}, speed: ${summary.speed === null ? 'n/a' : `${summary.speed}x`}`,
+    `stalls: ${summary.stalls}, speed: ${summary.speed === null ? 'n/a' : `${summary.speed}x`}, jumps: ${summary.jumps} (${summary.skippedSec}s skipped)`,
     '',
   ]
-  for (const entry of session.entries) {
+  const jumps = new Map(findJumps(session.entries).map((jump) => [jump.index, jump.skippedSec]))
+  for (const [index, entry] of session.entries.entries()) {
     const time = `+${Math.round(entry.t)}`.padStart(7)
     const position = entry.position === undefined ? '' : `  pos=${entry.position.toFixed(2)}s`
-    lines.push(`${time} ms  ${entry.event}${entry.detail ? `  ${entry.detail}` : ''}${position}`)
+    const jump = jumps.has(index) ? `  <-- jumped ${jumps.get(index)!.toFixed(1)}s ahead` : ''
+    lines.push(
+      `${time} ms  ${entry.event}${entry.detail ? `  ${entry.detail}` : ''}${position}${jump}`,
+    )
   }
   return lines.join('\n')
 }
@@ -149,7 +204,13 @@ export class AudioLog {
   }
 }
 
-export const audioLog = new AudioLog(import.meta.env?.DEV === true)
+// The player's event listeners keep the instance they were created with. After a hot update
+// the rest of the app would get a new one and the log would silently lose those events, so
+// the instance survives the update and only takes the new methods.
+const kept: AudioLog | undefined = import.meta.hot?.data.audioLog
+if (kept) Object.setPrototypeOf(kept, AudioLog.prototype)
+export const audioLog = kept ?? new AudioLog(import.meta.env?.DEV === true)
+if (import.meta.hot) import.meta.hot.data.audioLog = audioLog
 
 export function useAudioLog(): readonly LogSession[] {
   return useSyncExternalStore(audioLog.subscribe, () => audioLog.sessions())

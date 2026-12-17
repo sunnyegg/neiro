@@ -39,23 +39,56 @@ type Runner func(ctx context.Context, args []string, timeout time.Duration, stdo
 // ErrBinaryMissing is returned when the yt-dlp binary cannot be started.
 var ErrBinaryMissing = errors.New("yt-dlp was not found. Install yt-dlp or set YTDLP_PATH to the binary.")
 
-// FindBinary picks the yt-dlp binary: YTDLP_PATH, then a copy next to the
-// Neiro executable, then PATH.
+// FindBinary picks the yt-dlp binary: YTDLP_PATH, then the copy a release
+// ships with Neiro, then PATH.
 func FindBinary() string {
 	if env := strings.TrimSpace(os.Getenv("YTDLP_PATH")); env != "" {
 		return env
 	}
-	name := "yt-dlp"
-	if runtime.GOOS == "windows" {
-		name = "yt-dlp.exe"
-	}
+	name := executableName("yt-dlp")
 	if exe, err := os.Executable(); err == nil {
-		candidate := filepath.Join(filepath.Dir(exe), name)
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
-			return candidate
+		if path := bundled(filepath.Dir(exe), name); path != "" {
+			return path
 		}
 	}
 	return name
+}
+
+// bundled looks where a release puts its tools: lib/neiro for the .deb, so a
+// distro's /usr/bin/yt-dlp is not taken for ours, otherwise beside Neiro.
+func bundled(exeDir, name string) string {
+	for _, dir := range []string{filepath.Join(exeDir, "..", "lib", "neiro"), exeDir} {
+		if path := filepath.Join(dir, name); isFile(path) {
+			return path
+		}
+	}
+	return ""
+}
+
+// runtimeArgs points yt-dlp at a Deno shipped beside it. YouTube needs a
+// JavaScript runtime, and on Linux yt-dlp only looks for one on PATH.
+func runtimeArgs(binary string) []string {
+	// A bare name is found on PATH; "beside it" would mean the working folder.
+	if !filepath.IsAbs(binary) {
+		return nil
+	}
+	deno := filepath.Join(filepath.Dir(binary), executableName("deno"))
+	if !isFile(deno) {
+		return nil
+	}
+	return []string{"--js-runtimes", "deno:" + deno}
+}
+
+func executableName(name string) string {
+	if runtime.GOOS == "windows" {
+		return name + ".exe"
+	}
+	return name
+}
+
+func isFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && !info.IsDir()
 }
 
 // limitedBuffer keeps at most max bytes and discards the rest.
@@ -81,8 +114,10 @@ func ExecRunner(binary string) Runner {
 		runCtx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
 
-		cmd := exec.CommandContext(runCtx, binary, args...)
-		hideWindow(cmd)
+		cmd := exec.CommandContext(runCtx, binary, append(runtimeArgs(binary), args...)...)
+		prepare(cmd)
+		// A child that ignores the signal must not keep the call waiting on its output.
+		cmd.WaitDelay = 5 * time.Second
 		stdout := &limitedBuffer{max: stdoutCap}
 		stderr := &limitedBuffer{max: stderrCap}
 		cmd.Stdout = stdout

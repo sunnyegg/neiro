@@ -17,10 +17,24 @@ release: '1'
 contents:
   - src: './bin/neiro'
     dst: '/usr/bin/neiro'
-  - src: './build/appicon.png'
-    dst: '/usr/share/icons/hicolor/128x128/apps/neiro.png'
+  # A copy of appicon.png at the largest size the icon theme looks for; make it
+  # again when that changes: convert build/appicon.png -resize 512x512 <src>
+  - src: './build/linux/neiro-512.png'
+    dst: '/usr/share/icons/hicolor/512x512/apps/neiro.png'
   - src: './build/linux/neiro.desktop'
     dst: '/usr/share/applications/neiro.desktop'
+  # From scripts/fetch-tools.sh. In Neiro's own folder, so they do not clash
+  # with a distro's yt-dlp or deno. amd64 only.
+  - src: './bin/tools/linux-amd64/yt-dlp'
+    dst: '/usr/lib/neiro/yt-dlp'
+    file_info:
+      mode: 0755
+  - src: './bin/tools/linux-amd64/deno'
+    dst: '/usr/lib/neiro/deno'
+    file_info:
+      mode: 0755
+  - src: './bin/tools/linux-amd64/THIRD-PARTY-LICENSES.txt'
+    dst: '/usr/share/doc/neiro/THIRD-PARTY-LICENSES.txt'
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:
@@ -31,10 +45,6 @@ depends:
   - gstreamer1.0-plugins-good
   - gstreamer1.0-plugins-bad
   - gstreamer1.0-libav
-# Needed for importing. Distro builds can be too old; see README.
-recommends:
-  - yt-dlp
-
 # Distribution-specific overrides for different package formats
 overrides:
   # RPM packages for Fedora / RHEL / AlmaLinux / Rocky Linux

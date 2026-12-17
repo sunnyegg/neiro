@@ -93,6 +93,11 @@ Section
     
     !insertmacro wails.files
 
+    # From scripts/fetch-tools.sh, beside the app, where it looks for them.
+    File "..\..\..\bin\tools\windows-amd64\yt-dlp.exe"
+    File "..\..\..\bin\tools\windows-amd64\deno.exe"
+    File "..\..\..\bin\tools\windows-amd64\THIRD-PARTY-LICENSES.txt"
+
     CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 
@@ -107,7 +112,12 @@ Section "uninstall"
 
     RMDir /r "$AppData\${PRODUCT_EXECUTABLE}" # Remove the WebView2 DataPath
 
-    RMDir /r $INSTDIR
+    # Only what the installer wrote: the user picks the folder, and it may hold
+    # files of their own.
+    Delete "$INSTDIR\${PRODUCT_EXECUTABLE}"
+    Delete "$INSTDIR\yt-dlp.exe"
+    Delete "$INSTDIR\deno.exe"
+    Delete "$INSTDIR\THIRD-PARTY-LICENSES.txt"
 
     Delete "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk"
     Delete "$DESKTOP\${INFO_PRODUCTNAME}.lnk"
@@ -116,4 +126,6 @@ Section "uninstall"
     !insertmacro wails.unassociateCustomProtocols
 
     !insertmacro wails.deleteUninstaller
+
+    RMDir $INSTDIR # Without /r this removes the folder only when it is empty
 SectionEnd

@@ -47,16 +47,21 @@ make release-windows  # bin/release/*.zip, cross-compiled from Linux
 - The `.deb` is for Ubuntu 24.04 or Debian 13 and newer (GTK 4, WebKitGTK 6).
 - With NSIS installed (`sudo apt-get install nsis`) the Windows build also makes
   an installer; without it, only the `.zip`.
-- Windows needs the WebView2 runtime (part of Windows 11) and `yt-dlp.exe` next
-  to `neiro.exe` or on `PATH` for imports.
+- Windows needs the WebView2 runtime (part of Windows 11).
+- Every release carries `yt-dlp` and Deno (the JavaScript runtime YouTube needs),
+  in `/usr/lib/neiro` for the `.deb` and beside the executable otherwise. Their
+  versions and checksums are in `scripts/fetch-tools.sh`; YouTube changes often,
+  so update them before a release.
 
 ## Requirements
 
 - Go 1.26+ (Wails v3.1.0 requires it; `GOTOOLCHAIN=auto` downloads it).
 - The Wails CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`.
 - Node 22 and pnpm.
-- `yt-dlp` (2025 or newer) for imports. Neiro looks for it in this order:
-  `YTDLP_PATH`, next to the Neiro executable, then `PATH`.
+- `yt-dlp` (2025 or newer) for imports when running from source; releases ship
+  their own. Neiro looks for it in this order: `YTDLP_PATH`, the shipped copy,
+  then `PATH`. From source, `yt-dlp` also needs
+  [a JavaScript runtime](https://github.com/yt-dlp/yt-dlp/wiki/EJS).
 - Linux only: GTK 4 and WebKitGTK 6 dev packages
   (`libgtk-4-dev libwebkitgtk-6.0-dev`), plus GStreamer plugins for m4a/opus
   playback. Run `wails3 doctor` to check.

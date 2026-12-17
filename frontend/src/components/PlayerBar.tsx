@@ -162,6 +162,7 @@ export function PlayerBar({
             <span className={timeClass}>{formatTime(timeSec)}</span>
             <Slider
               className="flex-1"
+              filled
               min={0}
               max={Math.max(1, Math.floor(durationSec))}
               value={Math.min(timeSec, durationSec || 0)}
@@ -171,26 +172,29 @@ export function PlayerBar({
             />
             <span className={timeClass}>{formatTime(durationSec)}</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onToggleShuffle}
-              aria-pressed={shuffle}
-              aria-label={shuffle ? 'Shuffle on' : 'Shuffle off'}
-              title="Shuffle"
-            >
-              <ShuffleIcon size={16} aria-hidden="true" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onPrev}
-              disabled={!hasPrev}
-              aria-label="Previous track"
-            >
-              <SkipBackIcon size={18} aria-hidden="true" />
-            </Button>
+          {/* Equal sides keep Play in the middle, however many buttons each holds. */}
+          <div className="flex w-full items-center gap-1.5">
+            <div className="flex flex-1 justify-end gap-1.5">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onToggleShuffle}
+                aria-pressed={shuffle}
+                aria-label={shuffle ? 'Shuffle on' : 'Shuffle off'}
+                title="Shuffle"
+              >
+                <ShuffleIcon size={16} aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onPrev}
+                disabled={!hasPrev}
+                aria-label="Previous track"
+              >
+                <SkipBackIcon size={18} aria-hidden="true" />
+              </Button>
+            </div>
             <Button
               variant="primary"
               size="icon-lg"
@@ -203,52 +207,54 @@ export function PlayerBar({
                 <PlayIcon size={18} aria-hidden="true" />
               )}
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onNext}
-              disabled={!hasNext}
-              aria-label="Next track"
-            >
-              <SkipForwardIcon size={18} aria-hidden="true" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onCycleRepeat}
-              aria-pressed={repeat !== 'off'}
-              aria-label={repeatLabel}
-              title={repeatLabel}
-            >
-              {repeat === 'one' ? (
-                <RepeatOneIcon size={16} aria-hidden="true" />
-              ) : (
-                <RepeatIcon size={16} aria-hidden="true" />
-              )}
-            </Button>
-            <Button
-              id="player-lyrics"
-              variant="ghost"
-              size="icon"
-              onClick={onToggleLyrics}
-              aria-pressed={lyricsOpen}
-              aria-label="Lyrics"
-              title="Lyrics (L)"
-            >
-              <CaptionsIcon size={16} aria-hidden="true" />
-            </Button>
-            {audioLog ? (
+            <div className="flex flex-1 gap-1.5">
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={audioLog.onToggle}
-                aria-pressed={audioLog.open}
-                aria-label="Audio log"
-                title="Audio log (D)"
+                onClick={onNext}
+                disabled={!hasNext}
+                aria-label="Next track"
               >
-                <BugIcon size={16} aria-hidden="true" />
+                <SkipForwardIcon size={18} aria-hidden="true" />
               </Button>
-            ) : null}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onCycleRepeat}
+                aria-pressed={repeat !== 'off'}
+                aria-label={repeatLabel}
+                title={repeatLabel}
+              >
+                {repeat === 'one' ? (
+                  <RepeatOneIcon size={16} aria-hidden="true" />
+                ) : (
+                  <RepeatIcon size={16} aria-hidden="true" />
+                )}
+              </Button>
+              <Button
+                id="player-lyrics"
+                variant="ghost"
+                size="icon"
+                onClick={onToggleLyrics}
+                aria-pressed={lyricsOpen}
+                aria-label="Lyrics"
+                title="Lyrics (L)"
+              >
+                <CaptionsIcon size={16} aria-hidden="true" />
+              </Button>
+              {audioLog ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={audioLog.onToggle}
+                  aria-pressed={audioLog.open}
+                  aria-label="Audio log"
+                  title="Audio log (D)"
+                >
+                  <BugIcon size={16} aria-hidden="true" />
+                </Button>
+              ) : null}
+            </div>
           </div>
         </div>
 

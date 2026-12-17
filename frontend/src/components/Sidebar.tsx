@@ -25,7 +25,7 @@ export function Sidebar<View extends string>({
       className={cn(
         // Fixed, not sticky: WebKitGTK repaints a sticky element that has backdrop-filter while scrolling.
         'glass max-lg:glass-strong flex flex-col gap-8 overflow-y-auto rounded-panel px-4 py-5 lg:fixed lg:top-3 lg:left-3 lg:h-rail lg:w-58',
-        'max-lg:sticky max-lg:top-3 max-lg:z-20 max-lg:m-3 max-lg:mb-0 max-lg:flex-row max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:self-stretch max-lg:px-4 max-lg:py-2.5 max-sm:flex-wrap max-sm:gap-y-2.5',
+        'max-lg:sticky max-lg:top-float max-lg:z-20 max-lg:m-3 max-lg:mb-0 max-lg:flex-row max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:self-stretch max-lg:px-4 max-lg:py-2.5 max-sm:flex-wrap max-sm:gap-y-2.5',
       )}
     >
       <div className="flex flex-col gap-1 px-2 max-lg:px-0">

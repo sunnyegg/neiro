@@ -60,6 +60,7 @@ export default function Gallery() {
   const [sort, setSort] = useState('recent')
   const [song, setSong] = useState('')
   const [open, setOpen] = useState(false)
+  const [position, setPosition] = useState(30)
 
   function toggleTheme() {
     document.documentElement.dataset.theme = light ? 'dark' : 'light'
@@ -170,7 +171,14 @@ export default function Gallery() {
           <Button variant="ghost" size="icon" aria-label="On" aria-pressed>
             <PlayIcon size={16} aria-hidden="true" />
           </Button>
-          <Slider className="w-48" aria-label="Position" defaultValue={30} />
+          <Slider
+            className="w-48"
+            filled
+            aria-label="Position"
+            value={position}
+            onChange={(event) => setPosition(Number(event.target.value))}
+          />
+          <Slider className="w-24" aria-label="Volume" defaultValue={70} />
         </Row>
         <Textarea className="max-w-md" aria-label="Lyrics" defaultValue="We're no strangers to love" />
       </Section>

@@ -40,3 +40,17 @@ export function nextQueueIndex(params: {
   if (next < 0) next = length - 1
   return next
 }
+
+export type Queue = { songIds: string[]; index: number }
+
+/**
+ * The queue saved by an earlier run, without songs deleted since. Null when the
+ * song that was playing is gone or nothing usable was saved.
+ */
+export function restoreQueue(saved: Queue | undefined, existingIds: Set<string>): Queue | null {
+  const current = saved?.songIds?.[saved.index]
+  if (!saved || !current || !existingIds.has(current)) return null
+  const before = saved.songIds.slice(0, saved.index).filter((id) => existingIds.has(id))
+  const after = saved.songIds.slice(saved.index + 1).filter((id) => existingIds.has(id))
+  return { songIds: [...before, current, ...after], index: before.length }
+}

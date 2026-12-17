@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { nextQueueIndex } from '../src/lib/queueOps'
+import { nextQueueIndex, restoreQueue } from '../src/lib/queueOps'
 
 const base = { index: 1, length: 3, delta: 1, repeat: 'off', shuffle: false }
 
@@ -44,5 +44,18 @@ describe('nextQueueIndex', () => {
 
   it('queue kosong → null', () => {
     assert.equal(nextQueueIndex({ ...base, length: 0 }), null)
+  })
+})
+
+describe('restoreQueue', () => {
+  const saved = { songIds: ['a', 'b', 'c'], index: 1 }
+
+  it('keeps the current song and drops deleted ones around it', () => {
+    assert.deepEqual(restoreQueue(saved, new Set(['b', 'c'])), { songIds: ['b', 'c'], index: 0 })
+  })
+
+  it('gives nothing when the current song is gone or nothing was saved', () => {
+    assert.equal(restoreQueue(saved, new Set(['a', 'c'])), null)
+    assert.equal(restoreQueue(undefined, new Set(['a'])), null)
   })
 })

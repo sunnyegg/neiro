@@ -80,17 +80,21 @@ export function usePlayer(
     onEnded?: () => void
     /** The song has been heard long enough to count as played. */
     onPlayed?: (songId: string) => void
+    /** Play was pressed on a cued song, which has no audio loaded yet. */
+    onResume?: () => void
     initialVolume?: number
     initialMuted?: boolean
   },
 ) {
   const onEndedRef = useRef<(() => void) | undefined>(options?.onEnded)
   const onPlayedRef = useRef(options?.onPlayed)
+  const onResumeRef = useRef(options?.onResume)
   const listenRef = useRef<Listen | null>(null)
 
   useEffect(() => {
     onEndedRef.current = options?.onEnded
     onPlayedRef.current = options?.onPlayed
+    onResumeRef.current = options?.onResume
   })
 
   // Playing again after the end, without a new request, is a new listen.
@@ -332,21 +336,28 @@ export function usePlayer(
     setTimeMs(0)
   }, [stopFile, stopYoutube])
 
+  /** Shows a song in the player without loading or playing it. */
+  const cue = useCallback((songId: string) => setActiveSongId(songId), [])
+
   const toggle = useCallback(() => {
-    if (activeSource?.kind === 'file') {
+    if (!activeSource) {
+      if (activeSongId) onResumeRef.current?.()
+      return
+    }
+    if (activeSource.kind === 'file') {
       const audio = audioRef.current
       if (!audio) return
       if (audio.paused) audio.play().catch(() => setError('The browser blocked playback.'))
       else audio.pause()
       return
     }
-    if (activeSource?.kind === 'youtube') {
+    if (activeSource.kind === 'youtube') {
       const player = ytRef.current
       if (!player) return
       if (playing) player.pauseVideo()
       else player.playVideo()
     }
-  }, [activeSource, playing])
+  }, [activeSource, activeSongId, playing])
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -381,6 +392,7 @@ export function usePlayer(
     playFile,
     playYoutube,
     stop,
+    cue,
     toggle,
     seekTo,
   }

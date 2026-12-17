@@ -1,8 +1,10 @@
 package main
 
 import (
+	"image/png"
 	"os"
 	"regexp"
+	"strconv"
 	"testing"
 )
 
@@ -20,5 +22,26 @@ func read(t *testing.T, file string) string {
 func TestWindowsUninstallerKeepsOtherFiles(t *testing.T) {
 	if regexp.MustCompile(`(?mi)^\s*RMDir\s+/r\s+"?\$INSTDIR`).MatchString(read(t, "build/windows/nsis/project.nsi")) {
 		t.Error("project.nsi removes $INSTDIR recursively")
+	}
+}
+
+// An icon theme picks icons by the folder's size, so the image must match it.
+func TestLinuxIconMatchesItsFolder(t *testing.T) {
+	match := regexp.MustCompile(`src: '(.+)'\s+dst: '/usr/share/icons/hicolor/(\d+)x\d+/`).
+		FindStringSubmatch(read(t, "build/linux/nfpm/nfpm.yaml"))
+	if match == nil {
+		t.Fatal("nfpm.yaml installs no icon")
+	}
+	file, err := os.Open(match[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	config, err := png.DecodeConfig(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if size, _ := strconv.Atoi(match[2]); config.Width != size || config.Height != size {
+		t.Errorf("%s is %dx%d, installed as %dx%d", match[1], config.Width, config.Height, size, size)
 	}
 }

@@ -42,6 +42,8 @@ export type Song = {
   sources: SongSource[]
   createdAt: number
   metaEditedAt?: number
+  /** Times the song was listened to; missing means never. */
+  playCount?: number
 }
 
 export type PlaylistEntry = { entryId: string; songId: string }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { audioLog } from '@/lib/audioLog'
 import { toDataUrl } from '@/lib/audioSource'
+import { startListen, trackListen, type Listen } from '@/lib/playCount'
 import { loadYoutubeApi, type YtPlayer } from '@/lib/youtubeApi'
 import type { Song } from '@/types'
 
@@ -75,13 +76,28 @@ function applyYtVolume(player: YtPlayer | null, volume: number, muted: boolean):
  */
 export function usePlayer(
   youtubeHostRef: RefObject<HTMLDivElement | null>,
-  options?: { onEnded?: () => void; initialVolume?: number; initialMuted?: boolean },
+  options?: {
+    onEnded?: () => void
+    /** The song has been heard long enough to count as played. */
+    onPlayed?: (songId: string) => void
+    initialVolume?: number
+    initialMuted?: boolean
+  },
 ) {
   const onEndedRef = useRef<(() => void) | undefined>(options?.onEnded)
+  const onPlayedRef = useRef(options?.onPlayed)
+  const listenRef = useRef<Listen | null>(null)
 
   useEffect(() => {
     onEndedRef.current = options?.onEnded
+    onPlayedRef.current = options?.onPlayed
   })
+
+  // Playing again after the end, without a new request, is a new listen.
+  const finish = useCallback(() => {
+    if (listenRef.current) listenRef.current = startListen(listenRef.current.songId)
+    onEndedRef.current?.()
+  }, [])
 
   const [playing, setPlaying] = useState(false)
   const [timeMs, setTimeMs] = useState(0)
@@ -110,7 +126,7 @@ export function usePlayer(
     audio.addEventListener('pause', () => setPlaying(false))
     audio.addEventListener('ended', () => {
       setPlaying(false)
-      onEndedRef.current?.()
+      finish()
     })
     audio.addEventListener('error', () => setError('This audio file cannot be played.'))
     if (audioLog.enabled) {
@@ -128,7 +144,7 @@ export function usePlayer(
       audio.src = ''
       audioRef.current = null
     }
-  }, [])
+  }, [finish])
 
   useEffect(() => {
     return () => {
@@ -199,6 +215,7 @@ export function usePlayer(
       setDurationMs(0)
       setActiveSongId(song.id)
       setActiveSource({ kind: 'file', sourceIndex })
+      listenRef.current = startListen(song.id)
       audio.pause()
       toDataUrl(blob)
         .then((url) => {
@@ -236,6 +253,7 @@ export function usePlayer(
       setDurationMs(0)
       setActiveSongId(song.id)
       setActiveSource({ kind: 'youtube', sourceIndex })
+      listenRef.current = startListen(song.id)
 
       loadYoutubeApi()
         .then((YT) => {
@@ -268,7 +286,7 @@ export function usePlayer(
                 const name =
                   event.data === 1 ? 'playing' : event.data === 3 ? 'waiting' : 'youtube-state'
                 audioLog.add(name, YT_STATES[event.data] ?? String(event.data))
-                if (event.data === 0) onEndedRef.current?.()
+                if (event.data === 0) finish()
                 if (event.data === 1) {
                   const timer = window.setInterval(() => {
                     if (ytRef.current && ytVideoIdRef.current === source.videoId) {
@@ -301,12 +319,13 @@ export function usePlayer(
         })
         .catch(() => setError('Could not load the YouTube player. Check your connection.'))
     },
-    [stopFile, youtubeHostRef],
+    [stopFile, youtubeHostRef, finish],
   )
 
   const stop = useCallback(() => {
     stopFile()
     stopYoutube()
+    listenRef.current = null
     setPlaying(false)
     setActiveSource(null)
     setActiveSongId(null)
@@ -343,6 +362,11 @@ export function usePlayer(
     },
     [activeSource],
   )
+
+  useEffect(() => {
+    const listen = listenRef.current
+    if (listen && trackListen(listen, timeMs, durationMs)) onPlayedRef.current?.(listen.songId)
+  }, [timeMs, durationMs])
 
   const state: PlayerCore = { playing, timeMs, durationMs, error }
 

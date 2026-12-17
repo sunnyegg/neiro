@@ -19,7 +19,8 @@ is no separate server to start.
   builds.
 - **Lyrics**: LRCLIB first. If it has nothing and the song has a YouTube
   source, YouTube Music's lyrics are used (an unofficial API that can break),
-  then the video's uploaded subtitles (never automatic captions).
+  then the video's uploaded subtitles (never automatic captions), in the sung
+  language where it can be told (`internal/api/language.go`).
 - **Data** (`internal/library`): songs, artists, albums, playlists, lyrics and
   settings are in SQLite (`library.db`, each record stored as the frontend's
   JSON document); audio and covers are plain files in `media/`. The UI reaches

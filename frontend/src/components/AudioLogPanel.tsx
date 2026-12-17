@@ -86,7 +86,7 @@ export function AudioLogPanel({ onClose }: { onClose: () => void }) {
   return (
     <aside
       aria-label="Audio log"
-      className="glass-strong fixed top-3 right-3 bottom-deck z-40 flex w-100 flex-col gap-3 rounded-panel p-4 motion-safe:animate-settle max-sm:left-3 max-sm:w-auto"
+      className="glass-strong fixed top-float right-3 bottom-deck z-40 flex w-100 flex-col gap-3 rounded-panel p-4 motion-safe:animate-settle max-sm:left-3 max-sm:w-auto"
     >
       <div className="flex shrink-0 items-center justify-between gap-2">
         <h2 className="m-0 text-base font-semibold tracking-tight">Audio log</h2>

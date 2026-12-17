@@ -59,6 +59,39 @@ func TestLyricsEndpoint(t *testing.T) {
 	}
 }
 
+// Each case is the shape of a real video's metadata.
+func TestSungLanguage(t *testing.T) {
+	for _, tc := range []struct {
+		name, named, headline, description string
+		subtitles                          []string
+		want                               string
+	}{
+		{"named by YouTube", "ko-KR", "Love wins all", "", []string{"en", "ko"}, "ko"},
+		{"Hangul title", "", "IU '이 별로부터' MV", "", []string{"en", "es", "id", "ko"}, "ko"},
+		{"Hangul in the description only", "", "Blueming MV", "아이유 디지털 싱글 블루밍", []string{"en", "ko"}, "ko"},
+		{"Han title, Japanese description", "", "群青", "公式ミュージックビデオはこちらからどうぞ", []string{"ja", "zh-Hant"}, "ja"},
+		{"Han only", "", "告白氣球", "", []string{"en", "zh-Hant"}, "zh"},
+		{"a kaomoji is not Japanese", "", "Hello", `¯\_(ツ)_/¯`, []string{"en", "ja"}, ""},
+		{"one Latin language beside English", "", "Satu Bulan", "Lyrics:", []string{"en-x", "id-ID-y"}, "id"},
+		{"other scripts are translations", "", "Despacito", "", []string{"en", "es", "es-ES-x", "ja"}, "es"},
+		{"many translations of an English song", "", "Anti-Hero", "", []string{"de", "en", "fr", "ja", "zh-Hans"}, ""},
+	} {
+		if got := sungLanguage(tc.named, tc.headline, tc.description, tc.subtitles); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestSubtitleURLReadsTheTitle(t *testing.T) {
+	f := &fakeRunner{resolve: []byte(`{"language":null,"title":"이 별로부터","subtitles":{
+		"en":[{"ext":"vtt","url":"https://sub.test/en"}],
+		"ko":[{"ext":"vtt","url":"https://sub.test/ko"}]}}`)}
+	got, err := (&YTDLP{Run: f.run}).SubtitleURL(t.Context(), "nP1xjFX86Po")
+	if err != nil || got != "https://sub.test/ko" {
+		t.Fatalf("got %q %v", got, err)
+	}
+}
+
 func TestYTMusicLyricsEndpoint(t *testing.T) {
 	timed := `{"a":[{"timedLyricsData":[
 		{"lyricLine":"♪","cueRange":{"startTimeMilliseconds":"0"}},

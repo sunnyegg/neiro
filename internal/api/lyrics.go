@@ -45,8 +45,11 @@ func (y *YTDLP) SubtitleURL(ctx context.Context, videoID string) (string, error)
 		return "", err
 	}
 	var info struct {
-		Language  string                     `json:"language"`
-		Subtitles map[string][]subtitleTrack `json:"subtitles"`
+		Language    string                     `json:"language"`
+		Title       string                     `json:"title"`
+		Channel     string                     `json:"channel"`
+		Description string                     `json:"description"`
+		Subtitles   map[string][]subtitleTrack `json:"subtitles"`
 	}
 	if result.Code != 0 || json.Unmarshal(result.Stdout, &info) != nil {
 		return "", errors.New(ExplainFailure(result, "Could not read the video's subtitles."))
@@ -61,10 +64,9 @@ func (y *YTDLP) SubtitleURL(ctx context.Context, videoID string) (string, error)
 	slices.Sort(languages)
 
 	// The sung language first, then English, then whatever is there.
+	original := sungLanguage(info.Language, info.Title+" "+info.Channel, info.Description, languages)
 	rank := func(language string) int {
-		base, _, _ := strings.Cut(language, "-")
-		original, _, _ := strings.Cut(info.Language, "-")
-		switch base {
+		switch baseLanguage(language) {
 		case original:
 			return 0
 		case "en":

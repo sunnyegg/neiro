@@ -57,3 +57,18 @@ func TestLinuxMenuKeywordsAreOurs(t *testing.T) {
 		t.Error("generate:dotdesktop does not pass -keywords")
 	}
 }
+
+// The install folder is not removed recursively, so each installed file needs
+// its own Delete.
+func TestWindowsUninstallerDeletesWhatItInstalls(t *testing.T) {
+	script := read(t, "build/windows/nsis/project.nsi")
+	files := regexp.MustCompile(`(?m)^\s*File ".*\\([^\\"]+)"`).FindAllStringSubmatch(script, -1)
+	if len(files) == 0 {
+		t.Fatal("project.nsi installs no tools")
+	}
+	for _, file := range files {
+		if !strings.Contains(script, `Delete "$INSTDIR\`+file[1]+`"`) {
+			t.Errorf("the uninstaller leaves %s behind", file[1])
+		}
+	}
+}

@@ -128,6 +128,7 @@ export default function App() {
   const youtubeHostRef = useRef<HTMLDivElement | null>(null)
   const player = usePlayer(youtubeHostRef, {
     onEnded: () => advanceRef.current(1, true),
+    onPlayed: countPlay,
     initialVolume: storedSettings.current.volume,
     initialMuted: storedSettings.current.muted,
   })
@@ -264,6 +265,16 @@ export default function App() {
     putSong(song).catch(() => setStatus('error'))
   }
 
+  // Keeps the song's place in the list, unlike upsertSong.
+  function countPlay(songId: string) {
+    const song = findSong(songsRef.current, songId)
+    if (!song) return
+    const updated: Song = { ...song, playCount: (song.playCount ?? 0) + 1 }
+    songsRef.current = songsRef.current.map((item) => (item.id === songId ? updated : item))
+    setSongs(songsRef.current)
+    putSong(updated).catch(() => undefined)
+  }
+
   function ensureArtist(name: string): Artist | null {
     const clean = cleanLabel(name)
     if (!clean) return null
@@ -380,7 +391,9 @@ export default function App() {
     const { draft } = result
     const source = draft.song.sources[0]
     if (draft.audioBlob && source.type === 'file') await putBlob(source.blobKey, draft.audioBlob)
-    const updated: Song = { ...song, sources: [...song.sources, source] }
+    // Reading the file takes a while; a play may have been counted meanwhile.
+    const latest = findSong(songsRef.current, song.id) ?? song
+    const updated: Song = { ...latest, sources: [...latest.sources, source] }
     if (!updated.artworkKey && draft.artworkBlob && draft.song.artworkKey) {
       await putBlob(draft.song.artworkKey, draft.artworkBlob)
       updated.artworkKey = draft.song.artworkKey

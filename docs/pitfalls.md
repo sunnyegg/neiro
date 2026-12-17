@@ -60,6 +60,16 @@ the position: record a headless WebKitGTK routed to a null sink (`PULSE_SINK`,
 `PIPEWIRE_NODE`) and compare the recording with the file. Headless WebKitGTK has to allow
 autoplay; the Wails window does not, so there only a muted `play()` runs.
 
+### `play()` after loading a file is refused as autoplay
+**What happened:** the first Play after opening the app said the browser blocked
+it. The window lets an audio element play sound only after it was used during a
+user gesture, and `play()` came after the file was fetched, too late when that
+took more than about a second. `webkit-shot.py` allows autoplay, so it did not
+show.
+**Instead:** call `player.unlock()` from the click itself, before anything async.
+To reproduce, use a `WebKit.WebView` with its default autoplay policy and delay
+the fetch of the file.
+
 ### The window buttons sit on top of whatever is in the top right corner
 **What happened:** the lyrics drawer's close button was hidden under the frameless window's
 buttons. A browser has no such buttons, so it looked right there.

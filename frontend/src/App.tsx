@@ -824,6 +824,7 @@ export default function App() {
     if (!source) return
     audioLog.start(song.title, source.type === 'file' ? 'file' : 'youtube')
     if (source.type === 'file') {
+      player.unlock()
       getBlob(source.blobKey)
         .then((blob) => {
           audioLog.add('file-loaded', blob ? `${Math.round(blob.size / 1024)} KiB` : 'missing')

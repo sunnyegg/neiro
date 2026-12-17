@@ -127,6 +127,8 @@ export function usePlayer(
       if (Number.isFinite(audio.duration)) setDurationMs(audio.duration * 1000)
     })
     audio.addEventListener('play', () => setPlaying(true))
+    // A second press can succeed after a failed one; the message must not stay.
+    audio.addEventListener('playing', () => setError(null))
     audio.addEventListener('pause', () => setPlaying(false))
     audio.addEventListener('ended', () => {
       setPlaying(false)
@@ -204,6 +206,16 @@ export function usePlayer(
     }
     ytRef.current = null
     ytVideoIdRef.current = null
+  }, [])
+
+  /**
+   * Call from the click or key press that asks for a file, before anything
+   * async. WebKit lets an element play sound only after it was used during a
+   * user gesture, and loading the file can outlast that gesture.
+   */
+  const unlock = useCallback(() => {
+    const audio = audioRef.current
+    if (audio && !audio.getAttribute('src')) audio.load()
   }, [])
 
   const playFile = useCallback(
@@ -389,6 +401,7 @@ export function usePlayer(
     muted,
     setVolume,
     toggleMute,
+    unlock,
     playFile,
     playYoutube,
     stop,

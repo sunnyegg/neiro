@@ -16,6 +16,8 @@ import {
   getSettings,
   getAllArtists,
   getAllAlbums,
+  getMeta,
+  putMeta,
   putBlob,
   putLyrics,
   putPlaylist,
@@ -44,7 +46,7 @@ import { fetchLyrics } from '@/lib/lrclib'
 import { existingKeys, fileKey, youtubeKey } from '@/lib/importModel'
 import { thumbnailUrlFor } from '@/lib/ingest'
 import { appendEntry, moveEntry, removeEntry } from '@/lib/playlistOps'
-import { nextQueueIndex } from '@/lib/queueOps'
+import { nextQueueIndex, restoreQueue, type Queue } from '@/lib/queueOps'
 import { usePlayer } from '@/lib/player'
 import { findSong } from '@/lib/song'
 import { loadJSON, loadText, saveJSON, saveText } from '@/lib/storage'
@@ -86,6 +88,8 @@ const LYRICS_LOOKUP_TIMEOUT_MS = 12_000
 // yt-dlp reads the video page first, which is much slower than LRCLIB.
 const YOUTUBE_LYRICS_TIMEOUT_MS = 60_000
 const MAX_LABEL = 120
+// The queue and the position in it, so the next start shows the last song.
+const LAST_PLAYED = 'lastPlayed'
 
 function cleanLabel(value: string): string {
   return value.trim().replace(/\s+/g, ' ').slice(0, MAX_LABEL)
@@ -129,6 +133,7 @@ export default function App() {
   const player = usePlayer(youtubeHostRef, {
     onEnded: () => advanceRef.current(1, true),
     onPlayed: countPlay,
+    onResume: () => playCurrent(queueRef.current.songIds, queueRef.current.index),
     initialVolume: storedSettings.current.volume,
     initialMuted: storedSettings.current.muted,
   })
@@ -200,9 +205,10 @@ export default function App() {
           getSettings(),
           getAllArtists(),
           getAllAlbums(),
+          getMeta<Queue>(LAST_PLAYED).catch(() => undefined),
         ]),
       )
-      .then(([loadedSongs, loadedPlaylists, settings, loadedArtists, loadedAlbums]) => {
+      .then(([loadedSongs, loadedPlaylists, settings, loadedArtists, loadedAlbums, saved]) => {
         if (!alive) return
         setPlaylists(loadedPlaylists)
         setArtists(loadedArtists)
@@ -220,6 +226,11 @@ export default function App() {
         )
         setSongs(loadedSongs.map((song) => filled.get(song.id) ?? song))
         if (settings?.theme) setTheme(settings.theme)
+        const last = restoreQueue(saved, new Set(loadedSongs.map((song) => song.id)))
+        if (last) {
+          setQueue(last)
+          player.cue(last.songIds[last.index])
+        }
         setStatus('ready')
       })
       .catch(() => {
@@ -763,15 +774,19 @@ export default function App() {
 
   // --- Queue & playback ---
 
-  const [queue, setQueue] = useState<{ songIds: string[]; index: number }>({
-    songIds: [],
-    index: -1,
-  })
+  const [queue, setQueue] = useState<Queue>({ songIds: [], index: -1 })
   const queueRef = useRef(queue)
 
   useEffect(() => {
     queueRef.current = queue
   }, [queue])
+
+  // Saved only once the player has taken the song, so a queue whose song never
+  // loaded does not replace the last one that did.
+  useEffect(() => {
+    if (!player.activeSongId || queue.songIds[queue.index] !== player.activeSongId) return
+    putMeta(LAST_PLAYED, queue).catch(() => undefined)
+  }, [queue, player.activeSongId])
 
   function playCurrent(songIds: string[], index: number) {
     const song = findSong(songsRef.current, songIds[index])

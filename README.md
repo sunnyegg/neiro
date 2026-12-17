@@ -35,7 +35,24 @@
 
 ## Install
 
-There are no published builds yet, so for now build it from source.
+Download a build from
+[Releases](https://github.com/sunnyegg/neiro/releases):
+
+- **Ubuntu or Debian:** `sudo apt install ./neiro-<version>-linux-amd64.deb`
+- **Other Linux:** unpack `neiro-<version>-linux-amd64.tar.gz` and run `neiro`.
+  It needs GTK 4, WebKitGTK 6 and the GStreamer plugins from your distribution.
+- **Windows (not tested):** run the installer, or unpack the `.zip`.
+
+Releases carry what YouTube imports need. To check a download, put `SHA256SUMS`,
+`SHA256SUMS.sig` and [`release.pub`](release.pub) beside it, then run:
+
+```bash
+openssl pkeyutl -verify -pubin -inkey release.pub -rawin \
+  -in SHA256SUMS -sigfile SHA256SUMS.sig
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+### Build from source
 
 You need:
 
@@ -122,7 +139,17 @@ code inside the app binary, so there is no separate server to start.
 ## Releasing
 
 The version lives in `VERSION`. Change it with `make version V=0.2.0`, which
-updates every copy (a test fails if one is missed), commit, then tag `v0.2.0`.
+updates every copy (a test fails if one is missed), commit and merge, then:
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The [Release workflow](.github/workflows/release.yml) tests, builds both
+platforms, signs `SHA256SUMS` and publishes the GitHub release. A pull request
+that changes `scripts/`, `build/`, the `Makefile` or the workflow builds the
+same way without publishing. To build on your own machine:
 
 ```bash
 make release          # both platforms, with SHA256SUMS
@@ -131,6 +158,9 @@ make release-windows  # bin/release/*.zip, cross-compiled from Linux
 ```
 
 - The `.deb` is for Ubuntu 24.04 or Debian 13 and newer (GTK 4, WebKitGTK 6).
+- The signing key is an ed25519 private key in the repository secret
+  `RELEASE_SIGNING_KEY`; `release.pub` is its public half. Keep a copy of the
+  private key: a new one would not verify against the old `release.pub`.
 - With NSIS installed (`sudo apt-get install nsis`) the Windows build also makes
   an installer; without it, only the `.zip`.
 - Windows needs the WebView2 runtime (part of Windows 11).
@@ -148,7 +178,7 @@ downloads, 8 KiB request bodies, 45 s resolve and 180 s download timeouts.
 
 - YouTube embed playback inside the webview is not verified yet; downloaded
   audio plays through the normal file player.
-- No code signing or release workflow yet.
+- The Windows builds are not code signed, so Windows may warn about them.
 
 ## Responsible use
 

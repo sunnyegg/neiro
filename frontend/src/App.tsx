@@ -106,9 +106,7 @@ export default function App() {
   const [importFailures, setImportFailures] = useState<TrackFailure[]>([])
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null)
   const [lyricsMap, setLyricsMap] = useState<Record<string, Lyrics>>({})
-  const [lyricsLookup, setLyricsLookup] = useState<{ songId: string; state: LyricsLookup } | null>(
-    null,
-  )
+  const [lyricsLookups, setLyricsLookups] = useState<Record<string, LyricsLookup>>({})
   const [lyricsOpen, setLyricsOpen] = useState(false)
   const [audioLogOpen, setAudioLogOpen] = useState(false)
   const windowControls = useWindowControls()
@@ -664,7 +662,13 @@ export default function App() {
 
   // --- Lyrics ---
 
-  const lookupTimerRef = useRef<number | null>(null)
+  const lyricsMapRef = useRef(lyricsMap)
+  // Songs not to search for unasked again: searched already, or lyrics removed by hand.
+  const autoSearchedRef = useRef(new Set<string>())
+
+  useEffect(() => {
+    lyricsMapRef.current = lyricsMap
+  }, [lyricsMap])
 
   function toggleLyrics() {
     if (!player.activeSongId) return
@@ -709,30 +713,47 @@ export default function App() {
   }
 
   function fetchLyricsFor(song: Song) {
-    setLyricsLookup({ songId: song.id, state: 'loading' })
+    autoSearchedRef.current.add(song.id)
+    const setLookup = (state: LyricsLookup) =>
+      setLyricsLookups((previous) => ({ ...previous, [song.id]: state }))
+    const before = lyricsMapRef.current[song.id]
+    let timer: number | undefined
     const startTimeout = (ms: number) => {
-      if (lookupTimerRef.current) window.clearTimeout(lookupTimerRef.current)
-      lookupTimerRef.current = window.setTimeout(
-        () => setLyricsLookup({ songId: song.id, state: 'error' }),
-        ms,
-      )
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setLookup('error'), ms)
     }
+    setLookup('loading')
     startTimeout(LYRICS_LOOKUP_TIMEOUT_MS)
     findLyrics(song, () => startTimeout(YOUTUBE_LYRICS_TIMEOUT_MS))
       .then((result) => {
-        if (lookupTimerRef.current) window.clearTimeout(lookupTimerRef.current)
-        if (!result) {
-          setLyricsLookup({ songId: song.id, state: 'notfound' })
-          return
-        }
-        setLyricsLookup({ songId: song.id, state: 'idle' })
+        window.clearTimeout(timer)
+        setLookup(result ? 'idle' : 'notfound')
+        // Lyrics typed or uploaded during the search win over what it found.
+        if (!result || lyricsMapRef.current[song.id] !== before) return
+        if (!findSong(songsRef.current, song.id)) return
         applyLyrics({ songId: song.id, ...result, updatedAt: Date.now() })
       })
       .catch(() => {
-        if (lookupTimerRef.current) window.clearTimeout(lookupTimerRef.current)
-        setLyricsLookup({ songId: song.id, state: 'error' })
+        window.clearTimeout(timer)
+        setLookup('error')
       })
   }
+
+  // Opening the lyrics searches for them when the song has none. It asks the
+  // library first: the read above may not have arrived, and a search must not
+  // replace what is saved.
+  useEffect(() => {
+    const songId = player.activeSongId
+    if (!lyricsOpen || !songId) return
+    getLyrics(songId)
+      .then((saved) => {
+        const song = findSong(songsRef.current, songId)
+        if (saved || !song) return
+        if (lyricsMapRef.current[songId] || autoSearchedRef.current.has(songId)) return
+        fetchLyricsFor(song)
+      })
+      .catch(() => undefined)
+  }, [lyricsOpen, player.activeSongId])
 
   function onSaveLyrics(songId: string, text: string) {
     const parsed = parseLrc(text)
@@ -764,6 +785,7 @@ export default function App() {
   }
 
   function onRemoveLyrics(songId: string) {
+    autoSearchedRef.current.add(songId)
     setLyricsMap((previous) => {
       const next = { ...previous }
       delete next[songId]
@@ -905,8 +927,7 @@ export default function App() {
   }, [player.playing])
 
   const activeSong = player.activeSongId ? (findSong(songs, player.activeSongId) ?? null) : null
-  const activeLyricsLookup: LyricsLookup =
-    activeSong && lyricsLookup?.songId === activeSong.id ? lyricsLookup.state : 'idle'
+  const activeLyricsLookup: LyricsLookup = (activeSong && lyricsLookups[activeSong.id]) || 'idle'
   const activeArtworkUrl = useBlobUrl(activeSong?.artworkKey)
 
   useEffect(() => {

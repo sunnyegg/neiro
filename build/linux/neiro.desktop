@@ -8,3 +8,4 @@ Terminal=false
 Keywords=music;audio;player;library;playlist;lyrics;
 Version=1.0
 StartupNotify=false
+StartupWMClass=org.wails.neiro

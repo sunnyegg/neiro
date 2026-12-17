@@ -50,7 +50,7 @@ func TestLinuxIconMatchesItsFolder(t *testing.T) {
 // The .desktop file is generated on every build, with "wails" as the keyword
 // unless the Taskfile passes its own.
 func TestLinuxMenuKeywordsAreOurs(t *testing.T) {
-	if strings.Contains(read(t, "build/linux/neiro.desktop"), "wails") {
+	if regexp.MustCompile(`(?m)^Keywords=.*wails`).MatchString(read(t, "build/linux/neiro.desktop")) {
 		t.Error("neiro.desktop still has the template's keywords")
 	}
 	if !strings.Contains(read(t, "build/linux/Taskfile.yml"), "-keywords") {
@@ -69,6 +69,23 @@ func TestWindowsUninstallerDeletesWhatItInstalls(t *testing.T) {
 	for _, file := range files {
 		if !strings.Contains(script, `Delete "$INSTDIR\`+file[1]+`"`) {
 			t.Errorf("the uninstaller leaves %s behind", file[1])
+		}
+	}
+}
+
+// GNOME pairs a window with its menu entry by the window's app id, which Wails
+// derives from the app name. Without the match, Alt+Tab shows the raw id and no
+// icon.
+func TestLinuxMenuEntryMatchesTheWindow(t *testing.T) {
+	name := regexp.MustCompile(`Name:\s+"(\w+)"`).FindStringSubmatch(read(t, "main.go"))
+	if name == nil {
+		t.Fatal("main.go names no app")
+	}
+	line := "StartupWMClass=org.wails." + strings.ToLower(name[1])
+	// The Taskfile too, because it rewrites the .desktop file on every build.
+	for _, file := range []string{"build/linux/neiro.desktop", "build/linux/Taskfile.yml"} {
+		if !strings.Contains(read(t, file), line) {
+			t.Errorf("%s lacks %s", file, line)
 		}
 	}
 }

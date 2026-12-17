@@ -82,7 +82,9 @@ func ExecRunner(binary string) Runner {
 		defer cancel()
 
 		cmd := exec.CommandContext(runCtx, binary, args...)
-		hideWindow(cmd)
+		prepare(cmd)
+		// A child that ignores the signal must not keep the call waiting on its output.
+		cmd.WaitDelay = 5 * time.Second
 		stdout := &limitedBuffer{max: stdoutCap}
 		stderr := &limitedBuffer{max: stderrCap}
 		cmd.Stdout = stdout

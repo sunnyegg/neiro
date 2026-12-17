@@ -12,6 +12,8 @@ priority: 'extra'
 maintainer: 'Adila'
 description: 'Personal music library'
 vendor: 'Adila'
+homepage: 'https://github.com/sunnyegg/neiro'
+license: 'MIT'
 release: '1'
 
 contents:

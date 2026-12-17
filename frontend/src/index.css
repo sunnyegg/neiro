@@ -264,6 +264,17 @@ body {
   height: calc(100vh - 24px);
 }
 
+/*
+ * Where a panel floating at the top right starts. A frameless window has its buttons in
+ * that corner, on top of everything, so the panel begins below them.
+ */
+@utility top-float {
+  top: 12px;
+  :root[data-frameless] & {
+    top: 56px;
+  }
+}
+
 /* The player bar measures itself into --player-bar-height (PlayerBar.tsx). */
 @utility bottom-deck {
   bottom: var(--player-bar-height, 0px);

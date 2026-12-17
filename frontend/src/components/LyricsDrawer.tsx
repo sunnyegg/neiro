@@ -41,7 +41,7 @@ export function LyricsDrawer({
       modal={false}
     >
       <Dialog.Content
-        className="glass-strong fixed top-3 right-3 bottom-deck z-25 flex w-100 flex-col gap-4 overflow-y-auto overscroll-contain rounded-panel p-6 motion-drawer max-lg:left-3 max-lg:w-auto max-sm:p-4"
+        className="glass-strong fixed top-float right-3 bottom-deck z-25 flex w-100 flex-col gap-4 overflow-y-auto overscroll-contain rounded-panel p-6 motion-drawer max-lg:left-3 max-lg:w-auto max-sm:p-4"
         onInteractOutside={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => {
           event.preventDefault()

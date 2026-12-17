@@ -60,6 +60,12 @@ the position: record a headless WebKitGTK routed to a null sink (`PULSE_SINK`,
 `PIPEWIRE_NODE`) and compare the recording with the file. Headless WebKitGTK has to allow
 autoplay; the Wails window does not, so there only a muted `play()` runs.
 
+### The window buttons sit on top of whatever is in the top right corner
+**What happened:** the lyrics drawer's close button was hidden under the frameless window's
+buttons. A browser has no such buttons, so it looked right there.
+**Instead:** start a floating panel with `top-float`. In a screenshot, fake the frameless
+window with `--js 'window._wails = { flags: { frameless: true } }'`.
+
 ## Data
 
 ### Saved does not mean shown

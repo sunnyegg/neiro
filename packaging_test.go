@@ -5,6 +5,7 @@ import (
 	"os"
 	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -43,5 +44,16 @@ func TestLinuxIconMatchesItsFolder(t *testing.T) {
 	}
 	if size, _ := strconv.Atoi(match[2]); config.Width != size || config.Height != size {
 		t.Errorf("%s is %dx%d, installed as %dx%d", match[1], config.Width, config.Height, size, size)
+	}
+}
+
+// The .desktop file is generated on every build, with "wails" as the keyword
+// unless the Taskfile passes its own.
+func TestLinuxMenuKeywordsAreOurs(t *testing.T) {
+	if strings.Contains(read(t, "build/linux/neiro.desktop"), "wails") {
+		t.Error("neiro.desktop still has the template's keywords")
+	}
+	if !strings.Contains(read(t, "build/linux/Taskfile.yml"), "-keywords") {
+		t.Error("generate:dotdesktop does not pass -keywords")
 	}
 }

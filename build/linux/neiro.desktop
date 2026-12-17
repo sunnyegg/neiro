@@ -5,6 +5,6 @@ Exec=neiro
 Icon=neiro
 Categories=AudioVideo;Audio;Player;
 Terminal=false
-Keywords=wails
+Keywords=music;audio;player;library;playlist;lyrics;
 Version=1.0
 StartupNotify=false

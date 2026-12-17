@@ -81,7 +81,7 @@ export function usePlayer(
     /** The song has been heard long enough to count as played. */
     onPlayed?: (songId: string) => void
     /** Play was pressed on a cued song, which has no audio loaded yet. */
-    onResume?: () => void
+    onResume?: (startSec: number) => void
     initialVolume?: number
     initialMuted?: boolean
   },
@@ -219,7 +219,7 @@ export function usePlayer(
   }, [])
 
   const playFile = useCallback(
-    (song: Song, sourceIndex: number, blob: Blob) => {
+    (song: Song, sourceIndex: number, blob: Blob, startSec = 0) => {
       stopYoutube()
       const source = song.sources[sourceIndex]
       if (!source || source.type !== 'file') return
@@ -227,7 +227,7 @@ export function usePlayer(
       if (!audio) return
       const request = ++requestRef.current
       setError(null)
-      setTimeMs(0)
+      setTimeMs(startSec * 1000)
       setDurationMs(0)
       setActiveSongId(song.id)
       setActiveSource({ kind: 'file', sourceIndex })
@@ -238,6 +238,8 @@ export function usePlayer(
           if (request !== requestRef.current) return
           audioLog.add('data-url', `${Math.round(url.length / 1024)} KiB`)
           audio.src = url
+          // Before the metadata is in, this sets where playback will start.
+          if (startSec > 0) audio.currentTime = startSec
           audioLog.add('src-set')
           if (audioLog.enabled) {
             window.clearInterval(samplerRef.current)
@@ -260,12 +262,12 @@ export function usePlayer(
   )
 
   const playYoutube = useCallback(
-    (song: Song, sourceIndex: number) => {
+    (song: Song, sourceIndex: number, startSec = 0) => {
       stopFile()
       const source = song.sources[sourceIndex]
       if (!source || source.type !== 'youtube') return
       setError(null)
-      setTimeMs(0)
+      setTimeMs(startSec * 1000)
       setDurationMs(0)
       setActiveSongId(song.id)
       setActiveSource({ kind: 'youtube', sourceIndex })
@@ -287,7 +289,7 @@ export function usePlayer(
           host.appendChild(mount)
           const player = new YT.Player(mount, {
             videoId: source.videoId,
-            playerVars: { autoplay: 1, rel: 0 },
+            playerVars: { autoplay: 1, rel: 0, start: Math.floor(startSec) },
             events: {
               onReady: (event) => {
                 audioLog.add('youtube-ready')
@@ -349,11 +351,15 @@ export function usePlayer(
   }, [stopFile, stopYoutube])
 
   /** Shows a song in the player without loading or playing it. */
-  const cue = useCallback((songId: string) => setActiveSongId(songId), [])
+  const cue = useCallback((songId: string, startSec: number, durationSec: number) => {
+    setActiveSongId(songId)
+    setTimeMs(startSec * 1000)
+    setDurationMs(durationSec * 1000)
+  }, [])
 
   const toggle = useCallback(() => {
     if (!activeSource) {
-      if (activeSongId) onResumeRef.current?.()
+      if (activeSongId) onResumeRef.current?.(timeMs / 1000)
       return
     }
     if (activeSource.kind === 'file') {
@@ -369,7 +375,7 @@ export function usePlayer(
       if (playing) player.pauseVideo()
       else player.playVideo()
     }
-  }, [activeSource, activeSongId, playing])
+  }, [activeSource, activeSongId, playing, timeMs])
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -381,9 +387,14 @@ export function usePlayer(
         }
         return
       }
-      if (activeSource?.kind === 'youtube') ytRef.current?.seekTo(seconds, true)
+      if (activeSource?.kind === 'youtube') {
+        ytRef.current?.seekTo(seconds, true)
+        return
+      }
+      // A cued song: move the position Play will start from.
+      setTimeMs(Math.min(Math.max(0, seconds * 1000), durationMs))
     },
-    [activeSource],
+    [activeSource, durationMs],
   )
 
   useEffect(() => {

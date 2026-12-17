@@ -47,6 +47,7 @@ import { existingKeys, fileKey, youtubeKey } from '@/lib/importModel'
 import { thumbnailUrlFor } from '@/lib/ingest'
 import { appendEntry, moveEntry, removeEntry } from '@/lib/playlistOps'
 import { nextQueueIndex, restoreQueue, type Queue } from '@/lib/queueOps'
+import { positionNeedsSave, resumeAt, type Position } from '@/lib/resume'
 import { usePlayer } from '@/lib/player'
 import { findSong } from '@/lib/song'
 import { loadJSON, loadText, saveJSON, saveText } from '@/lib/storage'
@@ -90,6 +91,7 @@ const YOUTUBE_LYRICS_TIMEOUT_MS = 60_000
 const MAX_LABEL = 120
 // The queue and the position in it, so the next start shows the last song.
 const LAST_PLAYED = 'lastPlayed'
+const LAST_POSITION = 'lastPosition'
 
 function cleanLabel(value: string): string {
   return value.trim().replace(/\s+/g, ' ').slice(0, MAX_LABEL)
@@ -131,7 +133,8 @@ export default function App() {
   const player = usePlayer(youtubeHostRef, {
     onEnded: () => advanceRef.current(1, true),
     onPlayed: countPlay,
-    onResume: () => playCurrent(queueRef.current.songIds, queueRef.current.index),
+    onResume: (startSec) =>
+      playCurrent(queueRef.current.songIds, queueRef.current.index, startSec),
     initialVolume: storedSettings.current.volume,
     initialMuted: storedSettings.current.muted,
   })
@@ -204,9 +207,10 @@ export default function App() {
           getAllArtists(),
           getAllAlbums(),
           getMeta<Queue>(LAST_PLAYED).catch(() => undefined),
+          getMeta<Position>(LAST_POSITION).catch(() => undefined),
         ]),
       )
-      .then(([loadedSongs, loadedPlaylists, settings, loadedArtists, loadedAlbums, saved]) => {
+      .then(([loadedSongs, loadedPlaylists, settings, loadedArtists, loadedAlbums, saved, at]) => {
         if (!alive) return
         setPlaylists(loadedPlaylists)
         setArtists(loadedArtists)
@@ -227,7 +231,9 @@ export default function App() {
         const last = restoreQueue(saved, new Set(loadedSongs.map((song) => song.id)))
         if (last) {
           setQueue(last)
-          player.cue(last.songIds[last.index])
+          const songId = last.songIds[last.index]
+          const duration = findSong(loadedSongs, songId)?.durationSec ?? 0
+          player.cue(songId, resumeAt(at, songId, duration), duration)
         }
         setStatus('ready')
       })
@@ -810,16 +816,25 @@ export default function App() {
     putMeta(LAST_PLAYED, queue).catch(() => undefined)
   }, [queue, player.activeSongId])
 
-  function playCurrent(songIds: string[], index: number) {
+  const savedPosition = useRef<Position | null>(null)
+  useEffect(() => {
+    if (!player.activeSongId) return
+    const next = { songId: player.activeSongId, seconds: Math.floor(player.timeMs / 1000) }
+    if (!positionNeedsSave(savedPosition.current, next, player.playing)) return
+    savedPosition.current = next
+    putMeta(LAST_POSITION, next).catch(() => undefined)
+  }, [player.activeSongId, player.timeMs, player.playing])
+
+  function playCurrent(songIds: string[], index: number, startSec = 0) {
     const song = findSong(songsRef.current, songIds[index])
     if (!song) return
     const fileIndex = song.sources.findIndex((source) => source.type === 'file')
     const sourceIndex = fileIndex >= 0 ? fileIndex : song.sources.length > 0 ? 0 : -1
     if (sourceIndex < 0) return
-    playSource(song, sourceIndex)
+    playSource(song, sourceIndex, startSec)
   }
 
-  function playSource(song: Song, sourceIndex: number) {
+  function playSource(song: Song, sourceIndex: number, startSec = 0) {
     const source = song.sources[sourceIndex]
     if (!source) return
     audioLog.start(song.title, source.type === 'file' ? 'file' : 'youtube')
@@ -828,11 +843,11 @@ export default function App() {
       getBlob(source.blobKey)
         .then((blob) => {
           audioLog.add('file-loaded', blob ? `${Math.round(blob.size / 1024)} KiB` : 'missing')
-          if (blob) player.playFile(song, sourceIndex, blob)
+          if (blob) player.playFile(song, sourceIndex, blob, startSec)
         })
         .catch(() => audioLog.add('file-failed'))
     } else {
-      player.playYoutube(song, sourceIndex)
+      player.playYoutube(song, sourceIndex, startSec)
     }
   }
 

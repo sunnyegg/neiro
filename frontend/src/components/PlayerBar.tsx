@@ -162,6 +162,7 @@ export function PlayerBar({
             <span className={timeClass}>{formatTime(timeSec)}</span>
             <Slider
               className="flex-1"
+              filled
               min={0}
               max={Math.max(1, Math.floor(durationSec))}
               value={Math.min(timeSec, durationSec || 0)}

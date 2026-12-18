@@ -1,0 +1,31 @@
+#!/bin/sh
+# Installs a Neiro release that the app downloaded into the folder given. Runs
+# as root through pkexec, so it trusts nothing but the key installed beside it:
+# the package must be listed in checksums signed with that key, and be newer
+# than the installed one.
+set -eu
+[ $# -eq 1 ] || { echo "usage: install-update <folder>" >&2; exit 2; }
+fail() { echo "install-update: $1" >&2; exit 1; }
+here=$(dirname "$(readlink -f "$0")")
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+# Copied before checking: the caller can still change the originals.
+cp -- "$1"/SHA256SUMS "$1"/SHA256SUMS.sig "$1"/neiro-*-linux-amd64.deb "$work"/
+cd "$work"
+
+openssl pkeyutl -verify -pubin -inkey "$here/release.pub" -rawin \
+  -in SHA256SUMS -sigfile SHA256SUMS.sig >/dev/null || fail "the checksums are not signed by Neiro"
+
+set -- neiro-*-linux-amd64.deb
+[ $# -eq 1 ] || fail "expected one package"
+grep -F "  $1" SHA256SUMS | sha256sum --check --status || fail "the package does not match its checksum"
+[ "$(dpkg-deb -f "$1" Package)" = neiro ] || fail "this is not the neiro package"
+new=$(dpkg-deb -f "$1" Version)
+old=$(dpkg-query -W -f='${Version}' neiro)
+dpkg --compare-versions "$new" gt "$old" || fail "version $new is not newer than $old"
+
+# apt reads a local package as its own unprivileged user.
+chmod 755 "$work"
+chmod 644 "$1"
+apt-get install -y "./$1"

@@ -21,8 +21,10 @@
 - Browse by song, album or artist, and build playlists.
 - Lyrics that follow the song when timed ones exist. You can also edit them or
   load a `.txt` or `.lrc` file.
-- No account and no telemetry. Neiro goes online only to talk to YouTube and to
-  [LRCLIB](https://lrclib.net) for lyrics.
+- Tells you when a newer release is out, and the `.deb` install updates itself.
+- No account and no telemetry. Neiro goes online only to talk to YouTube, to
+  [LRCLIB](https://lrclib.net) for lyrics, and to GitHub to look for a newer
+  release.
 - Light and dark themes.
 
 ## Platforms
@@ -75,6 +77,17 @@ make build     # bin/neiro
 
 `make install` puts the Wails CLI (`wails3`) in `$(go env GOPATH)/bin`, which has
 to be on your `PATH`. `make doctor` reports anything still missing.
+
+## Updates
+
+At start a released Neiro asks GitHub for the newest release. When there is one,
+a button appears above the version in the sidebar.
+
+Installed from the `.deb`, it downloads the package, checks its signature, asks
+for your password and offers to restart. `/usr/lib/neiro/install-update` does
+the part that runs as root: it installs only a newer Neiro package listed in
+checksums signed with the release key. Other copies (`.tar.gz`, Windows) open
+the download page.
 
 ## Your data
 

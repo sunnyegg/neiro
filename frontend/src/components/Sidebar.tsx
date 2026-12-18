@@ -1,4 +1,4 @@
-import { MoonIcon, SunIcon } from '@/components/Icons'
+import { DownloadIcon, MoonIcon, SunIcon } from '@/components/Icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Theme } from '@/types'
@@ -9,6 +9,8 @@ type SidebarProps<View extends string> = {
   theme: Theme
   onNavigate: (view: View) => void
   onToggleTheme: () => void
+  /** A newer release, when there is one. */
+  update?: { label: string; onOpen: () => void }
 }
 
 /** Left rail on wide windows, a top bar below 1024px. */
@@ -18,6 +20,7 @@ export function Sidebar<View extends string>({
   theme,
   onNavigate,
   onToggleTheme,
+  update,
 }: SidebarProps<View>) {
   const themeLabel = theme === 'dark' ? 'Light theme' : 'Dark theme'
   return (
@@ -61,7 +64,7 @@ export function Sidebar<View extends string>({
         })}
       </nav>
 
-      <div className="mt-auto flex flex-col gap-2 max-lg:mt-0">
+      <div className="mt-auto flex flex-col gap-2 max-lg:mt-0 max-lg:flex-row">
         <Button
           variant="subtle"
           className="justify-start text-muted hover:not-disabled:text-ink max-lg:size-10 max-lg:justify-center max-lg:rounded-pill max-lg:p-0"
@@ -75,6 +78,16 @@ export function Sidebar<View extends string>({
           )}
           <span className="max-lg:hidden">{themeLabel}</span>
         </Button>
+        {update ? (
+          <Button
+            className="justify-start tabular-nums max-lg:size-10 max-lg:justify-center max-lg:rounded-pill max-lg:p-0"
+            onClick={update.onOpen}
+            aria-label={update.label}
+          >
+            <DownloadIcon size={16} className="text-accent-strong" aria-hidden="true" />
+            <span className="max-lg:hidden">{update.label}</span>
+          </Button>
+        ) : null}
         <span className="px-2 text-xs text-muted tabular-nums max-lg:hidden">v{__APP_VERSION__}</span>
       </div>
     </aside>

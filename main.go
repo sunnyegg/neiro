@@ -36,6 +36,8 @@ func main() {
 	}
 	defer store.Close()
 	server.Mount("/api/library/", library.NewHandler(store))
+	var app *application.App
+	mountUpdater(server, func() *application.App { return app })
 
 	startDevAPI(server)
 
@@ -69,7 +71,7 @@ func main() {
 
 	setIdentity(&options, &window)
 	setFrame(&window)
-	app := application.New(options)
+	app = application.New(options)
 	startFrame(app)
 	app.Window.NewWithOptions(window)
 

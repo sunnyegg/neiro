@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerBar } from '@/components/PlayerBar'
 import { LyricsDrawer } from '@/components/LyricsDrawer'
 import { Sidebar } from '@/components/Sidebar'
+import { UpdateDialog } from '@/components/UpdateDialog'
 import { AudioLogPanel } from '@/components/AudioLogPanel'
 import { WindowChrome } from '@/components/WindowChrome'
 import { Backdrop } from '@/components/ui/backdrop'
 import { audioLog } from '@/lib/audioLog'
+import { updateLabel, useUpdate } from '@/lib/update'
 import { useWindowControls } from '@/lib/windowChrome'
 import { cn } from '@/lib/utils'
 import {
@@ -112,6 +114,8 @@ export default function App() {
   const [lyricsOpen, setLyricsOpen] = useState(false)
   const [audioLogOpen, setAudioLogOpen] = useState(false)
   const windowControls = useWindowControls()
+  const update = useUpdate()
+  const [updateOpen, setUpdateOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(() =>
     loadText('theme') === 'light' ? 'light' : 'dark',
   )
@@ -1017,6 +1021,11 @@ export default function App() {
         theme={theme}
         onNavigate={go}
         onToggleTheme={toggleTheme}
+        update={
+          update.status?.available
+            ? { label: updateLabel(update.status), onOpen: () => setUpdateOpen(true) }
+            : undefined
+        }
       />
 
       <main
@@ -1162,6 +1171,15 @@ export default function App() {
           if (activeSong) onRemoveLyrics(activeSong.id)
         }}
       />
+      {updateOpen && update.status?.available ? (
+        <UpdateDialog
+          status={update.status}
+          onClose={() => setUpdateOpen(false)}
+          onInstall={update.install}
+          onRestart={update.restart}
+          onOpenPage={update.openPage}
+        />
+      ) : null}
       {import.meta.env.DEV && audioLogOpen ? (
         <AudioLogPanel onClose={() => setAudioLogOpen(false)} />
       ) : null}

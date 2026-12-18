@@ -37,6 +37,20 @@ contents:
       mode: 0755
   - src: './bin/tools/linux-amd64/THIRD-PARTY-LICENSES.txt'
     dst: '/usr/share/doc/neiro/THIRD-PARTY-LICENSES.txt'
+  # The in-app updater: what pkexec runs as root, the key it checks releases
+  # with, and the text of its password prompt.
+  - src: './build/linux/nfpm/install-update'
+    dst: '/usr/lib/neiro/install-update'
+    file_info:
+      mode: 0755
+  - src: './release.pub'
+    dst: '/usr/lib/neiro/release.pub'
+    file_info:
+      mode: 0644
+  - src: './build/linux/nfpm/dev.adila.neiro.update.policy'
+    dst: '/usr/share/polkit-1/actions/dev.adila.neiro.update.policy'
+    file_info:
+      mode: 0644
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:
@@ -47,6 +61,9 @@ depends:
   - gstreamer1.0-plugins-good
   - gstreamer1.0-plugins-bad
   - gstreamer1.0-libav
+  # The in-app updater.
+  - openssl
+  - pkexec
 # Distribution-specific overrides for different package formats
 overrides:
   # RPM packages for Fedora / RHEL / AlmaLinux / Rocky Linux

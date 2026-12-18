@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <!-- Gives pkexec's password prompt a readable message for the updater. -->
+  <action id="dev.adila.neiro.update">
+    <description>Update Neiro</description>
+    <message>Authentication is required to update Neiro</message>
+    <icon_name>neiro</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/neiro/install-update</annotate>
+  </action>
+</policyconfig>
